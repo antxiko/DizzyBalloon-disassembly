@@ -1,0 +1,24 @@
+0xDA00   # USR1, linea 40: la partida
+0xEDF4   # USR2, linea 40: el record
+0xEE0A   # USR3, linea 40: los puntos
+0xEE1D   # USR4, linea 40: el numero de nivel
+0xEB4C   # USR5, linea 40: borrar el tablero de la pantalla
+0xEB00   # USR6, linea 40: pintar 2 x 2
+0xDB8A   # USR7, linea 50: las cifras de las bombas
+0xEE15   # USR8, linea 50: escribirlas
+0xDBAD   # USR9, linea 50: vaciar el tablero
+0xDB9F   # USR, linea 70: toda la memoria del juego a 0xFF
+0xEE80   # USR, linea 460: el menu
+0xEE85   # USR, linea 570: las teclas
+0xEE8A   # USR, linea 580: los puntos
+0xDB00   # USR, linea 720: sacar las cifras de los puntos
+0xEE30   # USR, linea 840: la primera fila al subir de nivel
+0xEE3F   # USR, linea 850: bajar la pantalla una fila
+0xEDAD   # USR, linea 1050: los hombres de reserva
+0xDB6F   # USR, linea 1090: el nivel siguiente
+0xED7C   # USR, linea 1280: las caras del final
+0xDB14   # USR, lineas 1650 y 1680: 500 puntos
+0xDCDE   # nadie la llama: ni USR, ni saltos, ni su direccion. Se desensambla para poder leerla
+0xE250   # nadie la llama
+0xEEC7   # nadie la llama
+0xDCE5   # nadie la llama

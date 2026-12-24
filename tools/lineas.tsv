@@ -1,0 +1,292 @@
+cargador	10	Carga en 0xD000 los sprites y la rutina que los sube, sin arrancarla	Loads the sprites and the routine that uploads them at 0xD000, without running it
+cargador	20	USR0, la rutina de los sprites; USR1 y USR2, dos de la BIOS: apagar la pantalla (0x41) y encenderla (0x44)	USR0, the sprite routine; USR1 and USR2, two BIOS ones: turn the screen off (0x41) and on (0x44)
+cargador	30	El paso de un sprite al de al lado	The step from one sprite to the next
+cargador	40	Todo en negro, SCREEN 2 con sprites de 16 x 16; los sube y apaga la pantalla para que no se vea dibujar	All black, SCREEN 2 with 16 x 16 sprites; uploads them and turns the screen off so that the drawing is not seen
+cargador	50	Cien puntos al azar de colores al azar: las estrellas. RND cambia con el reloj del ordenador	A hundred random dots in random colours: the stars. RND depends on the computer's clock
+cargador	55	Dibuja el rótulo	Draws the lettering
+cargador	60	Suena el ruido, enciende la pantalla y pone a cero la posición de la bola; K no se usa	Starts the noise, turns the screen on and sets the ball's position to zero; K is not used
+cargador	65	Los sprites, azules	The sprites, blue
+cargador	70	La bola cruza en diagonal hasta el centro, dibujada dos veces en cada paso; luego sigue en la 1000	The ball crosses diagonally to the centre, drawn twice per step; then goes on at 1000
+cargador	80	La bola son cuatro sprites. Arriba a la izquierda, en (I,I), con el primer dibujo	The ball is four sprites. Top left, at (I,I), with the first drawing
+cargador	90	Abajo a la izquierda	Bottom left
+cargador	100	Arriba a la derecha	Top right
+cargador	110	Abajo a la derecha	Bottom right
+cargador	120	Los cuatro con el segundo dibujo: así parece que gira	All four with the second drawing: that makes it look as if it turns
+cargador	180	Aquí empieza el rótulo: PHILIPS MSX	The lettering starts here: PHILIPS MSX
+cargador	190	El número pi, para los arcos	The number pi, for the arcs
+cargador	200	Dónde empieza la primera letra	Where the first letter starts
+cargador	210	La P: el punto de partida	The P: its starting point
+cargador	220	La P: el palo, el arco de fuera, el hueco y el arco de dentro, y la rellena	The P: the stem, the outer arc, the hole and the inner arc, and fills it in
+cargador	230	28 puntos a la derecha	28 pixels to the right
+cargador	240	La H: el punto de partida	The H: its starting point
+cargador	250	La H, de una pasada, y la rellena	The H, in one go, and fills it in
+cargador	256	25 puntos a la derecha	25 pixels to the right
+cargador	270	La I	The I
+cargador	280	11 puntos a la derecha	11 pixels to the right
+cargador	290	La L	The L
+cargador	300	25 puntos a la derecha	25 pixels to the right
+cargador	310	La segunda I	The second I
+cargador	320	11 puntos a la derecha	11 pixels to the right
+cargador	330	La segunda P, igual que la 220	The second P, the same as line 220
+cargador	340	A la S, que se dibuja desde el centro de su arco de arriba	On to the S, which is drawn from the centre of its top arc
+cargador	350	La S: el arco de fuera de arriba	The S: the outer top arc
+cargador	360	El arco de dentro de abajo	The inner bottom arc
+cargador	370	El arco de fuera de abajo	The outer bottom arc
+cargador	380	El arco de dentro de arriba	The inner top arc
+cargador	390	Cierra la punta de arriba	Closes the top end
+cargador	400	Cierra la punta de abajo	Closes the bottom end
+cargador	410	Rellena la S	Fills in the S
+cargador	420	30 puntos a la derecha: la segunda palabra	30 pixels to the right: the second word
+cargador	430	La M: el punto de partida	The M: its starting point
+cargador	440	El palo izquierdo	The left stem
+cargador	450	El pico de en medio por debajo, bajando	The underside of the middle V, going down
+cargador	460	El fondo del pico	The bottom of the V
+cargador	470	Y subiendo	And going up
+cargador	480	Al palo derecho	On to the right stem
+cargador	490	El palo derecho	The right stem
+cargador	500	La parte de arriba del pico, a la derecha	The top side of the V, on the right
+cargador	510	El borde de arriba del palo izquierdo	The top edge of the left stem
+cargador	520	La parte de arriba del pico, a la izquierda	The top side of the V, on the left
+cargador	530	Rellena la M	Fills in the M
+cargador	540	A la segunda S	On to the second S
+cargador	550	La segunda S, igual que la primera: el arco de fuera de arriba	The second S, the same as the first: the outer top arc
+cargador	560	El arco de dentro de abajo	The inner bottom arc
+cargador	570	El arco de fuera de abajo	The outer bottom arc
+cargador	580	El arco de dentro de arriba	The inner top arc
+cargador	590	Cierra la punta de arriba	Closes the top end
+cargador	600	Cierra la punta de abajo	Closes the bottom end
+cargador	610	Rellena la S	Fills in the S
+cargador	620	A la X	On to the X
+cargador	630	La X, todo rectas: arriba a la izquierda	The X, all straight lines: top left
+cargador	640	El lado izquierdo, hasta el centro	The left side, down to the centre
+cargador	650	Y desde abajo	And from the bottom
+cargador	660	Abajo a la izquierda	Bottom left
+cargador	670	El hueco de abajo, subiendo	The bottom notch, going up
+cargador	680	Y bajando	And going down
+cargador	690	Abajo a la derecha	Bottom right
+cargador	700	El lado derecho, hasta el centro	The right side, up to the centre
+cargador	710	Y hasta arriba	And up to the top
+cargador	720	Arriba a la derecha	Top right
+cargador	730	El hueco de arriba, bajando	The top notch, going down
+cargador	740	Y subiendo	And going up
+cargador	750	Rellena la X	Fills in the X
+cargador	760	Diecisiete rayas negras	Seventeen black lines
+cargador	770	Una sí y otra no, de lado a lado: las letras quedan a rayas	Every other row, side to side: the letters end up striped
+cargador	780	Para escribir letras sobre el dibujo	To write letters on top of the drawing
+cargador	790	Lleva el lápiz a (100,80) sin cambiar el punto	Moves the pen to (100,80) without changing the dot
+cargador	800	Escribe PRESENTA	Writes PRESENTA ("presents")
+cargador	810	Un resto de la plantilla: aquí va el título del programa	Left over from the template: the program title goes here
+cargador	820	El título, con una O de menos: BALLON y no BALLOON	The title, one O short: BALLON instead of BALLOON
+cargador	830	Para que quede centrado	To centre it
+cargador	850	Lo escribe abajo y vuelve	Writes it at the bottom and returns
+cargador	1000	Espera girando en el centro; suena el segundo ruido	Waits, turning in the centre; the second noise plays
+cargador	1010	La bola sale hacia la derecha, cada vez más deprisa, hasta la columna 240	The ball leaves to the right, faster and faster, up to column 240
+cargador	1040	Quita los sprites y a cargar el juego	Removes the sprites and goes to load the game
+cargador	1080	Como la 80, solo que ya no cambia de altura	Like line 80, but the height no longer changes
+cargador	1090	El de abajo a la izquierda	The bottom left one
+cargador	1100	El de arriba a la derecha	The top right one
+cargador	1110	El de abajo a la derecha	The bottom right one
+cargador	1120	El segundo dibujo	The second drawing
+cargador	2000	El primer sonido: los tres tonos	The first sound: the three tones
+cargador	2005	Volumen con envolvente en los tres canales	Envelope volume on the three channels
+cargador	2010	Los tres tonos encendidos; el ruido, con periodo 15, no se llega a encender	The three tones on; the noise, period 15, is never turned on
+cargador	2020	La envolvente dura poco	A short envelope
+cargador	2030	Y se repite sin parar, bajando y subiendo	And repeats forever, down and up
+cargador	2070	Vuelve	Returns
+cargador	3000	El segundo sonido: añade ruido, en el canal A	The second sound: adds noise, on channel A
+cargador	3010	Los tres tonos	The three tones
+cargador	3020	Envolvente larga	A long envelope
+cargador	3030	Que baja una sola vez	That goes down just once
+cargador	3070	Vuelve	Returns
+cargador	3080	Carga el fichero que sigue en la cinta, el programa del juego, y lo arranca	Loads the next file on the tape, the game program, and runs it
+programa	10	Cien bytes para textos y la memoria desde 0xD7A0 fuera del alcance del BASIC	A hundred bytes for strings and the memory from 0xD7A0 up out of BASIC's reach
+programa	20	Pantalla gráfica con el borde morado y los tres ficheros que faltan: los dos primeros se arrancan solos (suben los textos y los dibujos a la VRAM); el tercero, el juego, se queda en la memoria	Graphics screen with a purple border and the three files left: the first two run by themselves (they upload the texts and the graphics to VRAM); the third one, the game, stays in memory
+programa	40	Las rutinas: 1, la partida; 2, el récord; 3, los puntos; 4, el número de nivel; 5, borrar el tablero de la pantalla; 6, pintar un dibujo de 2 x 2	The routines: 1, the game; 2, the high score; 3, the score; 4, the level number; 5, clear the board on screen; 6, draw a 2 x 2 figure
+programa	50	Las rutinas 7 y 8, sacar las cifras de las bombas y pintarlas; 9, vaciar el tablero de la memoria	Routines 7 and 8, work out the digits of the bombs and draw them; 9, empty the board in memory
+programa	60	Con qué se empieza: dos hombres (uno más al entrar en el nivel), velocidad 2 con su pausa de 35, y cinco bombas	What you start with: two men (one more on entering the level), speed 2 with its delay of 35, and five bombs
+programa	70	Toda la memoria del juego a 0xFF y el tablero vacío	The whole of the game's memory to 0xFF and the board empty
+programa	80	El marcador a cero	The panel to zero
+programa	90	La demostración, hasta que alguien pulsa, y el menú; si en el menú se pide otra vez la demostración, vuelta a empezar	The demo, until somebody presses, and the menu; if the menu asks for the demo again, start over
+programa	100	Prepara el primer nivel	Prepares the first level
+programa	110	La pantalla baja para entrar en el nivel	The screen scrolls down to enter the level
+programa	120	Tablero limpio y todos en su sitio	Clean board and everybody in place
+programa	130	El hombre, de pie abajo en el centro (0xF2AC), sin saltar	The man, standing at the bottom centre (0xF2AC), not jumping
+programa	140	Ni bomba ni explosión	No bomb and no explosion
+programa	150	Espera a que se suelte el teclado	Waits for the keyboard to be released
+programa	160	El globo, sin nadie encima	Nobody on the balloon
+programa	170	Juega hasta que pase algo; qué, en R	Plays until something happens; what, in R
+programa	180	Si no es nada, sigue	If nothing, carry on
+programa	190	1 es la tecla ESC: la pausa	1 is the ESC key: the pause
+programa	200	Espera a que se suelte	Waits for it to be released
+programa	210	Y a que se pulse cualquier tecla	And for any key to be pressed
+programa	220	Sigue jugando donde estaba	Goes on playing where it was
+programa	230	128: ha salido por el techo. El premio, el nivel siguiente y, cada cuatro, la felicitación	128: he has got out through the ceiling. The bonus, the next level and, every four, the congratulation
+programa	240	64: lo han matado. Un hombre menos; si no quedan, a la demostración	64: he has been killed. One man less; if none are left, back to the demo
+programa	250	32 es la tecla RETURN, rendirse: el hombre cierra los ojos y se pierde igual	32 is the RETURN key, giving up: the man shuts his eyes and is lost all the same
+programa	260	Otra vez el mismo nivel	The same level again
+programa	270	El azar de la demostración, al principio; escribe el récord, los puntos y el nivel	The demo's random numbers, to the start; writes the high score, the score and the level
+programa	280	Seis bytes a cero desde AD	Six bytes to zero from AD
+programa	290	A cero los puntos, el récord, el nivel, sus cifras y el salto	Score, high score, level, their digits and the jump, to zero
+programa	300	Prepara una demostración: todos en su sitio	Prepares a demo: everybody in place
+programa	310	A cero el mando, el huevo, el charco y la bomba	Joystick, egg, puddle and bomb, to zero
+programa	320	Y la explosión; el segundo byte con algo es que la bomba se puede pintar	And the explosion; the second byte not being zero means the bomb can be drawn
+programa	330	Dramin, en la fila 3 (0xF06C) pero sin salir	Dramin, on row 3 (0xF06C) but not out
+programa	340	Gyolon, sin salir hasta dentro de 255 pasos	Gyolon, not out for another 255 steps
+programa	350	Vacía el tablero	Empties the board
+programa	360	El techo: 24 ladrillos de los que se rompen a la primera	The ceiling: 24 bricks of the kind that break at the first hit
+programa	370	Limpia la pantalla	Clears the screen
+programa	380	Vuelve	Returns
+programa	390	No la llama nadie: pone dónde y qué se pinta, con D0 a D3, que nadie llena	Nobody calls it: sets where and what to draw, from D0 to D3, which nobody fills
+programa	400	Y lo pinta	And draws it
+programa	410	EL MENÚ. Espera a que se suelte el teclado	THE MENU. Waits for the keyboard to be released
+programa	420	Limpia la pantalla	Clears the screen
+programa	430	Pitido; todavía no se ha pedido la demostración	Beep; the demo has not been asked for yet
+programa	440	Una pausa	A pause
+programa	450	El número de la velocidad	The speed number
+programa	460	Lo escribe en el menú, que está guardado en la VRAM (0x392B), y saca el menú	Writes it into the menu, which is kept in VRAM (0x392B), and shows the menu
+programa	470	Con qué se cortó la demostración: 0 el teclado, 1 o 2 un mando	What interrupted the demo: 0 the keyboard, 1 or 2 a joystick
+programa	480	Su disparo empieza la partida, en el nivel que se eligiera la última vez	Its trigger starts the game, on the level chosen last time
+programa	490	Espera una tecla	Waits for a key
+programa	500	1: desde el nivel 1	1: from level 1
+programa	510	2: desde el nivel 5	2: from level 5
+programa	520	3: desde el nivel 17	3: from level 17
+programa	530	7: otra vez la demostración	7: the demo again
+programa	540	4: la velocidad	4: the speed
+programa	550	5 y 6: las hojas de ayuda	5 and 6: the help pages
+programa	560	Con cualquier otra, a esperar	With any other, keep waiting
+programa	570	5: las teclas	5: the keys
+programa	580	6: los puntos	6: the scores
+programa	590	Espera a que se suelte	Waits for it to be released
+programa	600	Y a que se pulse otra	And for another one to be pressed
+programa	610	Vuelve al menú	Back to the menu
+programa	620	Escribe HIT 1-3 KEY, que está en 0xD7A0	Writes HIT 1-3 KEY, kept at 0xD7A0
+programa	630	Espera a que se suelte	Waits for it to be released
+programa	640	Y a que se pulse	And for a key press
+programa	650	Pitido	Beep
+programa	660	Velocidad 1, la más rápida: pausa de 25	Speed 1, the fastest: a delay of 25
+programa	670	Velocidad 2: 35	Speed 2: 35
+programa	680	Velocidad 3, la más lenta: 50	Speed 3, the slowest: 50
+programa	690	Con otra tecla, a esperar	With another key, keep waiting
+programa	700	La guarda y vuelve al menú	Stores it and goes back to the menu
+programa	710	EMPIEZA LA PARTIDA. El nivel anterior al elegido; la 1090 suma uno	THE GAME STARTS. The level before the chosen one; line 1090 adds one
+programa	720	Los puntos a cero. El USR(3) vuelve a llamar a lo mismo: seguramente quería ser USR3(0), que los pinta	Score to zero. The USR(3) calls the same thing again: probably meant to be USR3(0), which draws it
+programa	730	Dos hombres; la 1150 suma otro	Two men; line 1150 adds another one
+programa	740	Cinco bombas; la 1100 suma otras cinco	Five bombs; line 1100 adds another five
+programa	750	Las escribe	Writes them
+programa	760	Vuelve	Returns
+programa	770	PREPARA UNA PARTE DE LA DEMOSTRACIÓN	PREPARES ONE PART OF THE DEMO
+programa	780	El reloj a cero y el azar, a leer hacia atrás desde 0xD800	The clock to zero, and the random numbers to be read backwards from 0xD800
+programa	790	La velocidad elegida	The chosen speed
+programa	800	Nivel 1 y 0xFF como mando: juega el guion	Level 1 and 0xFF as the joystick: the script plays
+programa	810	Vuelve	Returns
+programa	820	SUBIR DE NIVEL. Quita la bomba y la explosión	GOING UP A LEVEL. Removes the bomb and the explosion
+programa	830	Un tono en el canal A	A tone on channel A
+programa	840	Si está Dramin, lo repinta con su primer dibujo; y baja la pantalla una fila	If Dramin is there, redraws it with its first figure; and scrolls the screen one row down
+programa	850	Y otras 21, con el tono cada vez más grave; después, silencio	And another 21, with the tone lower and lower; then silence
+programa	860	Vuelve	Returns
+programa	870	TODOS A SU SITIO. Sin nada que contar al BASIC y el reloj a cero	EVERYBODY IN PLACE. Nothing to tell BASIC and the clock to zero
+programa	880	Fuera la bola de fuego, el huevo, el charco, el globo y el primer Flatter	No fireball, egg, puddle, balloon or first Flatter
+programa	890	Ni el segundo, ni el hombre, ni la bomba	Nor the second one, nor the man, nor the bomb
+programa	900	El primer Bokepin, arriba a la derecha (0xF0D6)	The first Bokepin, top right (0xF0D6)
+programa	910	Cuando muera tardará 255 pasos en volver	When it dies it will take 255 steps to come back
+programa	920	El segundo, arriba a la izquierda (0xF0C2)	The second one, top left (0xF0C2)
+programa	930	Lo mismo	The same
+programa	940	Vuelve	Returns
+programa	950	PONER EL NIVEL. Limpia la pantalla	SETTING THE LEVEL. Clears the screen
+programa	960	Todos a su sitio y el tablero vacío	Everybody in place and the board empty
+programa	970	El número de nivel	The level number
+programa	980	Si es el mismo de antes, Dramin se queda como estaba	If it is the same one as before, Dramin stays as it was
+programa	990	Dramin no sale en los niveles 1 a 4 de cada ocho	Dramin is not in levels 1 to 4 of every eight
+programa	1000	Y en los otros cuatro, sí	And it is in the other four
+programa	1010	Gyolon, dentro de 255 pasos	Gyolon, in 255 steps
+programa	1020	El primer Flatter, dentro de 160 pasos	The first Flatter, in 160 steps
+programa	1030	El segundo, dentro de 240	The second one, in 240
+programa	1040	La primera bola de fuego, a la cuenta de 80	The first fireball, on a count of 80
+programa	1050	Pinta los hombres de reserva	Draws the men in reserve
+programa	1060	El nivel ya no es nuevo	The level is no longer new
+programa	1070	Vuelve	Returns
+programa	1080	PASAR DE NIVEL	ON TO THE NEXT LEVEL
+programa	1090	Suma uno y lo escribe	Adds one and writes it
+programa	1100	Cinco bombas más, hasta 99	Five more bombs, up to 99
+programa	1110	Las guarda	Stores them
+programa	1120	Saca sus cifras, dos veces: la segunda debía ser USR8, que las pinta	Works out their digits, twice: the second one should have been USR8, which draws them
+programa	1130	Los ladrillos del techo: de un golpe, o de dos en los niveles 9 a 16 de cada dieciséis	The ceiling bricks: one hit, or two in levels 9 to 16 of every sixteen
+programa	1140	Veinticuatro	Twenty-four of them
+programa	1150	Un hombre más, hasta cuatro	One more man, up to four
+programa	1160	Los guarda	Stores them
+programa	1170	Nivel nuevo	New level
+programa	1180	Vuelve	Returns
+programa	1190	UN HOMBRE MENOS. El sonido, en el canal B	ONE MAN LESS. The sound, on channel B
+programa	1200	Cada vez más grave, y una pausa	Lower and lower, and a pause
+programa	1210	Los hombres	The men
+programa	1220	Uno menos	One less
+programa	1230	Si quedan, ya está	If there are any left, that is all
+programa	1240	FINAL DE PARTIDA. Los tres canales	GAME OVER. The three channels
+programa	1250	Ocho barridos, cada vez más graves, y otra vez los ocho: I llega a 30 y el registro solo tiene 4 bits	Eight sweeps, lower and lower, and the same eight again: I goes up to 30 and the register has only 4 bits
+programa	1260	Cada uno, de grave a agudo	Each one, from low to high
+programa	1270	Al compás de esta pausa	Paced by this delay
+programa	1280	Los enemigos ponen la cara del final; apunta el récord	The enemies put on their game over faces; stores the high score
+programa	1290	Un acorde grave	A low chord
+programa	1300	Lo deja sonar y calla	Lets it ring and goes silent
+programa	1310	Pitido y vuelve	Beep and returns
+programa	1320	CADA CUATRO NIVELES. En los tres primeros, nada	EVERY FOUR LEVELS. Nothing in the first three
+programa	1330	Solo al pasar el 4, el 8, el 12...	Only after passing 4, 8, 12...
+programa	1340	Baja la pantalla	Scrolls the screen down
+programa	1350	Dónde se apuntan el sitio y el dibujo	Where the place and the figure are written
+programa	1360	Arriba, el corazón (0xD8)	At the top, the heart (0xD8)
+programa	1370	Doce columnas de tres	Twelve columns of three
+programa	1380	En las filas 2, 4 y 6	On rows 2, 4 and 6
+programa	1390	Lo pinta	Draws it
+programa	1400	Con un pitido cada uno	With a beep each
+programa	1410	Abajo, la flor (0xDC)	At the bottom, the flower (0xDC)
+programa	1420	Otras doce columnas de tres	Another twelve columns of three
+programa	1430	En las filas 17, 19 y 21	On rows 17, 19 and 21
+programa	1440	La pinta	Draws it
+programa	1450	Con su pitido	With its beep
+programa	1460	El hombre, en medio	The man, in the middle
+programa	1470	Escribe NICE PLAY!, que está en 0xD7B0	Writes NICE PLAY!, kept at 0xD7B0
+programa	1480	La música	The music
+programa	1490	El bajo y el final	The bass and the ending
+programa	1500	Los cuatro compases: una voz, dos, tres y tres	The four bars: one voice, two, three and three
+programa	1510	Espera a que acabe, y un poco más	Waits for it to end, and a bit more
+programa	1520	Si quedaban menos de tres hombres, se queda con tres	If fewer than three men were left, make it three
+programa	1530	Los guarda	Stores them
+programa	1540	Con 650.240 puntos o más se acaba: vuelve al principio sin decir nada	With 650,240 points or more it is over: back to the start without a word
+programa	1550	Quita a Dramin	Removes Dramin
+programa	1560	HA SALIDO POR EL TECHO. Dónde está el hombre	HE HAS GOT OUT THROUGH THE CEILING. Where the man is
+programa	1570	Tres veces	Three times
+programa	1580	Do, mi, sol	C, E, G
+programa	1590	El hombre se cambia por un corazón	The man turns into a heart
+programa	1600	Una pausa	A pause
+programa	1610	Y otra vez el hombre	And into the man again
+programa	1620	Otra pausa, y al acabar una más larga	Another pause, and a longer one at the end
+programa	1630	En la demostración no hay premio	There is no bonus in the demo
+programa	1640	Mil puntos por cada hombre, de quinientos en quinientos	A thousand points for each man, five hundred at a time
+programa	1650	Quinientos puntos y los escribe	Five hundred points, and writes them
+programa	1660	Una pausa	A pause
+programa	1670	Y diez mil más	And ten thousand more
+programa	1680	También de quinientos en quinientos	Also five hundred at a time
+programa	1690	Una pausa	A pause
+programa	1700	No pasa nunca, porque nadie pone WA a 1: volvía al nivel 1	It never happens, because nobody sets WA to 1: it went back to level 1
+programa	1710	Vuelve	Returns
+programa	1720	RENDIRSE. El dibujo 4: el hombre con los ojos cerrados	GIVING UP. Figure 4: the man with his eyes shut
+programa	1730	En su sitio	In his place
+programa	1740	Lo pinta	Draws it
+programa	1750	Vuelve	Returns
+programa	1760	LA DEMOSTRACIÓN, en cuatro partes. Cincuenta bombas	THE DEMO, in four parts. Fifty bombs
+programa	1770	El guion de las teclas empieza en 0xD800	The script of key presses starts at 0xD800
+programa	1780	Primera parte: el hombre abajo en el centro y un Bokepin a media altura, yendo a la izquierda	First part: the man at the bottom centre and a Bokepin halfway up, going left
+programa	1790	La juega; si alguien ha pulsado, al menú	Plays it; if somebody has pressed, to the menu
+programa	1800	Segunda parte: el Bokepin sale de arriba en el centro, hacia abajo	Second part: the Bokepin comes from the top centre, going down
+programa	1810	La juega, y si ha acabado saliendo por el techo (el guion se queda en 0xD8EC), los corazones	Plays it, and if it has ended by getting out through the ceiling (the script stops at 0xD8EC), the hearts
+programa	1820	Si alguien ha pulsado, al menú	If somebody has pressed, to the menu
+programa	1830	Tercera parte: el hombre una columna más a la izquierda y los Bokepin en su sitio de siempre	Third part: the man one column further left and the Bokepins in their usual places
+programa	1840	Su guion está en 0xD8F0	Its script is at 0xD8F0
+programa	1850	La juega; si alguien ha pulsado, al menú	Plays it; if somebody has pressed, to the menu
+programa	1860	Cuarta parte: los dos Bokepin salen en diagonal hacia abajo	Fourth part: the two Bokepins leave diagonally downwards
+programa	1870	Y con Dramin	And with Dramin
+programa	1880	La juega; si alguien ha pulsado, al menú	Plays it; if somebody has pressed, to the menu
+programa	1890	Y otra vez desde la primera	And again from the first one
+programa	1900	Prepara la parte y pone al hombre donde digan Z0 y Z1	Prepares the part and puts the man where Z0 and Z1 say
+programa	1910	Sin Z2, los Bokepin se quedan en su sitio	Without Z2, the Bokepins stay in their places
+programa	1920	Con él, el primero, donde digan Z2 y Z3 y hacia donde diga Z4	With it, the first one, where Z2 and Z3 say and heading where Z4 says

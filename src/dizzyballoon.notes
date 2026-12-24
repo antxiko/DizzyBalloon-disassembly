@@ -1,0 +1,2003 @@
+# Dizzy Balloon (Pony Inc., 1985): el codigo maquina del juego
+
+B 0xd7a0 ===== DIZZY BALLOON: EL CODIGO MAQUINA DEL JUEGO =====
+B 0xd7a0 El BASIC (src/programa.asm) lleva el hilo de la partida y llama aqui con USR. Un paso del juego es una vuelta del bucle de 0xDA00.
+B 0xd7a0 
+B 0xd7a0 EL TABLERO. 0xF000 mas 32 por fila, igual que la pantalla: la casilla de 0xF0xx se ve en la VRAM 0xD800 mas abajo. Se juega en
+B 0xd7a0 las columnas 1 a 24 de las filas 1 a 22; la fila 1 es el techo. Las cosas ocupan 2 x 2 casillas. En cada casilla:
+B 0xd7a0   00 nada; 01 y 02 nada, pero hay que borrarla de la pantalla; 10-13 la explosion, por cuartos; 14-15 el charco del huevo;
+B 0xd7a0   2x el hombre; 3x la bomba; 4x Flatter; 5x Dramin; 6x su huevo; 7x Bokepin; 8x Gyolon; 9x la bola de fuego; A3-A0 la planta
+B 0xd7a0   (brote, capullo, flor, marchita); Bx el globo; F0 un cascote que cae; F1 y F2 los ladrillos del techo (de un golpe y de dos);
+B 0xd7a0   FF una seta, o lo de fuera del tablero. De 0x20 en adelante no se puede pasar. Con 10-15 se muere.
+B 0xd7a0 
+B 0xd7a0 LAS VARIABLES van en las seis casillas que sobran a la derecha de cada fila (columnas 26 a 31):
+B 0xd7a0   F01A que ha pasado: bit 0 ESC, 5 RETURN, 6 muerto, 7 ha salido; F01B-F01C el reloj, que baja uno por paso; F01D-F01E por donde
+B 0xd7a0   va el azar de la demostracion; F01F el ultimo numero al azar; F03A-F03B los puntos, en decenas; F03C-F03D el record; F03E la
+B 0xd7a0   nivel; F03F los hombres; F05A-F05F las cifras de los puntos; F07A-F07B las del nivel; F07C-F07D las de las bombas; F07E la
+B 0xd7a0   explosion ha matado a alguien; F07F el que se mueve ha chocado; F09A-F09B que casilla se pinta; F09C-F09D su sitio en la VRAM;
+B 0xd7a0   F09E-F09F un sitio de paso; F0BB-F0BC con que dibujo; F0DA el mando (3 o mas: juega el guion); F0DB el disparo; F0DC la
+B 0xd7a0   direccion (0 nada, 1 arriba y siguen como las agujas del reloj, 8 arriba a la izquierda); F0DD que hay que hacer sonar, un
+B 0xd7a0   bit por sonido; F0DE la pausa de cada paso; F0DF el numero de la velocidad; F0FA-F0FD copia de cuatro casillas; F0FF cuanto
+B 0xd7a0   falta para la bola de fuego; F2DA lo que queda de salto; F2DB hacia donde; F2DC si es de los largos; F2DF las bombas;
+B 0xd7a0   F2FA-F2FB por donde va el guion; F2FC-F2FF para copiar las hojas del menu.
+B 0xd7a0 LOS BICHOS Y LAS COSAS, seis bytes cada uno: donde esta (dos bytes), que se ve (0 si no hay), hacia donde va o su cuenta, y dos
+B 0xd7a0   mas, que son lo que falta para que salga o, en los que se apoyan en otro, donde esta la ficha de ese otro:
+B 0xd7a0   F11A la bola de fuego; F13A el huevo; F15A el charco; F17A Dramin; F19A la ficha de trabajo, donde se copia la del que toca;
+B 0xd7a0   F1BA Gyolon; F1DA y F1FA los Bokepin; F21A el globo; F23A y F25A los Flatter; F27A la bomba; F29A la explosion; F2BA el hombre.
+B 0xda00 ===== UN PASO DEL JUEGO (USR1) =====
+B 0xdad0 ===== EL AZAR =====
+B 0xdb00 ===== LOS PUNTOS =====
+B 0xdb9f ===== EL TABLERO =====
+B 0xdbd6 ===== LAS PLANTAS =====
+B 0xdbd6 Un cascote que llega al suelo brota. Son doce sitios, de dos columnas cada uno. Cada etapa dura 64 pasos.
+B 0xdc50 ===== LOS CASCOTES =====
+B 0xdc83 ===== ROMPER EL TECHO =====
+B 0xdcb1 ===== MIRAR LAS CUATRO CASILLAS =====
+B 0xdcde ===== NADIE LA LLAMA: PONER EL TECHO =====
+B 0xdcde Dos entradas (de un golpe y de dos) para llenar la fila 1 de ladrillos y pintarla. El juego lo hace con POKE en la linea 1140 y lo
+B 0xdcde pinta la rutina de cada paso.
+B 0xdd0f ===== UN BICHO MUERE =====
+B 0xdd29 ===== LAS OCHO DIRECCIONES =====
+B 0xdd63 ===== LA BOLA DE FUEGO (FIREBALL) =====
+B 0xddff ===== EL HUEVO DE DRAMIN Y SU CHARCO =====
+B 0xdedf ===== DRAMIN =====
+B 0xdf9d ===== REBOTAR =====
+B 0xe075 ===== GYOLON =====
+B 0xe13c ===== LOS BOKEPIN =====
+B 0xe250 ===== NADIE LA LLAMA: OTRO GLOBO =====
+B 0xe250 Se parece a la del globo de 0xEA7C y a la de los Bokepin: mueve la ficha de trabajo cada dos o cada cuatro pasos y baja al
+B 0xe250 rebotar de lado. Se cambia a si misma el numero del and de 0xE28B.
+B 0xe2dd ===== EN QUE SE APOYA =====
+B 0xe314 ===== LOS FLATTER =====
+B 0xe3fe ===== LA BOMBA =====
+B 0xe43a ===== LA EXPLOSION =====
+B 0xe43a Cuatro pasos: 2 x 2, 4 x 4, 6 x 6 y a borrar. Escribe sobre todo lo que haya, setas incluidas, menos en el techo.
+B 0xe628 ===== EL HOMBRE =====
+B 0xe709 ===== ABAJO: LA BOMBA DEBAJO, O EL GLOBO =====
+B 0xe7da ===== ANDAR Y SALTAR =====
+B 0xe9bf ===== EL TECHO DA VUELTAS =====
+B 0xe9f8 ===== SALE UNA BOLA DE FUEGO =====
+B 0xea5b ===== EL GLOBO =====
+B 0xeaea ===== LA PAUSA =====
+B 0xeb00 ===== PINTAR =====
+B 0xebf2 ===== QUE DIBUJO TIENE CADA UNO =====
+B 0xed7c ===== EL FINAL DE LA PARTIDA =====
+B 0xedf4 ===== EL MARCADOR =====
+B 0xee30 ===== BAJAR LA PANTALLA =====
+B 0xee6e ===== LAS HOJAS =====
+B 0xeec7 ===== NADIE LA LLAMA: OTRO LETRERO ABAJO =====
+B 0xeec7 Escribe en la fila 19 veinticuatro casillas de la VRAM 0x3F80, donde ahora estan los sonidos.
+B 0xeee0 ===== LOS SONIDOS =====
+B 0xeee0 Ocho, de 16 bytes, guardados en la VRAM desde 0x3F80. Los trece primeros van a los registros 13 a 1 del PSG. En cada paso suena uno
+B 0xeee0 solo, el primero de esta lista que haya pedido alguien, y se calla al empezar el siguiente.
+B 0xef68 ===== EL TECLADO Y LOS MANDOS =====
+D 0xd7a0 0xd7b0 texto_velocidad "HIT 1-3 KEY", en numeros de dibujo (60 es el blanco, 61-6A las cifras, 6B-84 las letras, 88 la admiracion). Linea 620
+D 0xd7b0 0xd7e0 texto_felicitacion "NICE PLAY!". Linea 1470
+D 0xd7e0 0xd800 restos Nadie lo mira como dato, pero la demostracion saca de aqui los primeros numeros al azar: 0xDAD0 lee hacia atras desde 0xD7FF
+D 0xd800 0xda00 guion Las teclas de la demostracion, una cada dos pasos: a la derecha la direccion, a la izquierda el disparo. FF acaba una parte
+D 0xdabf 0xdad0 hueco_1 Ceros
+D 0xdafa 0xdb00 hueco_2 Unos FF que sobran
+D 0xdbc3 0xdbc6 hueco_3 Ceros
+D 0xeaf8 0xeb00 hueco_4 Ceros
+D 0xeb3f 0xeb40 hueco_5 Un FF que sobra
+D 0xee7f 0xee80 hueco_6 Un cero
+D 0xefb6 0xefb8 hueco_7 Ceros
+D 0xefd2 0xefd8 hueco_8 Ceros
+D 0xeffb 0xf000 hueco_9 Ceros
+F 0xd800 16
+L 0xda00 partida Se queda dando vueltas hasta que hay algo que contar al BASIC (F01A)
+L 0xda1e paso_sigue
+L 0xda66 otro_paso
+L 0xda68 pinta_paso
+L 0xda6e pinta_bichos Tambien al final de la partida, con las caras cambiadas
+L 0xdaa9 sin_novedad
+L 0xdaba pausa_y_otro
+L 0xdad0 azar Sale en A y se queda en F01F
+L 0xdae6 azar_atras
+L 0xdaef azar_r
+L 0xdb00 suma_nada Solo saca las cifras (linea 720)
+L 0xdb05 suma_10 Los puntos se guardan en decenas: el ultimo cero va pintado
+L 0xdb0a suma_50
+L 0xdb0f suma_200
+L 0xdb14 suma_500
+L 0xdb17 suma
+L 0xdb63 cuantas_veces DE en HL: cuantas, en B; lo que sobra, en HL
+L 0xdb66 otra_vez
+L 0xdb6d deja_el_resto
+L 0xdb6f nivel_siguiente USR, linea 1090
+L 0xdb8a cifras_de_bombas USR7
+L 0xdb9f memoria_a_ff USR, linea 70. Lo de fuera del tablero se queda asi, y es lo que hace de pared y de suelo
+L 0xdba5 otro_ff
+L 0xdbad vacia_tablero USR9
+L 0xdbb7 vacia_fila
+L 0xdbba vacia_casilla
+L 0xdbc6 pon_2x2 Escribe A en las cuatro casillas de HL
+L 0xdbd6 plantas
+L 0xdbe2 otra_planta
+L 0xdbf3 mira_cascote
+L 0xdc12 mira_brote
+L 0xdc1b mira_capullo
+L 0xdc24 mira_flor
+L 0xdc2b crece
+L 0xdc46 planta_siguiente
+L 0xdc50 cascotes Caen una fila cada dos pasos
+L 0xdc5e otra_casilla
+L 0xdc70 no_cae
+L 0xdc73 casilla_siguiente
+L 0xdc83 rompe_techo HL, donde ha muerto alguien: el ladrillo que tiene encima, en su columna izquierda, recibe un golpe
+L 0xdc9d golpeado
+L 0xdcb1 copia_2x2 Las cuatro casillas de HL, a F0FA: las dos de arriba y las dos de abajo
+L 0xdcc7 hay_explosion A = FF si alguna es de la explosion o del charco (10 a 1F)
+L 0xdccf mira_una
+L 0xdcdb si_hay
+L 0xdcde techo_de_un_golpe No la llama nadie
+L 0xdce5 techo_de_dos_golpes No la llama nadie
+L 0xdcea techo
+L 0xdcf5 techo_casilla
+L 0xdcfe techo_pinta
+L 0xdd0f revienta Se queda la estrella azul un paso y suena
+L 0xdd29 mueve HL, una casilla en la direccion A: 1 arriba, 3 derecha, 5 abajo, 7 izquierda, y entre medias las diagonales
+L 0xdd35 mueve_7
+L 0xdd3b mueve_6
+L 0xdd42 mueve_5
+L 0xdd48 mueve_4
+L 0xdd4f mueve_3
+L 0xdd55 mueve_2
+L 0xdd5d mueve_1
+L 0xdd63 bola_de_fuego
+L 0xdd97 bola_se_mueve
+L 0xddca bola_mira_una
+L 0xddd7 bola_gira
+L 0xdde2 bola_descansa
+L 0xddf5 bola_se_pone
+L 0xddff llena_charco Escribe A de un lado al otro del charco, en dos filas
+L 0xde0d charco_arriba
+L 0xde19 charco_abajo
+L 0xde1e charco Crece siete pasos y desaparece
+L 0xde2f charco_crece
+L 0xde38 charco_izquierda
+L 0xde41 charco_derecha
+L 0xde4f charco_se_pone
+L 0xde65 huevo
+L 0xde72 huevo_entero
+L 0xde87 huevo_cae
+L 0xdea3 huevo_al_aire
+L 0xdeae huevo_se_pone
+L 0xdecf huevo_a_charco
+L 0xdedf dramin
+L 0xdf0b dramin_aletea
+L 0xdf1a dramin_ala_2
+L 0xdf22 dramin_ala_3
+L 0xdf24 dramin_dibujo
+L 0xdf27 dramin_vuela
+L 0xdf46 dramin_derecha
+L 0xdf55 dramin_se_vuelve
+L 0xdf5e dramin_se_pone
+L 0xdf68 dramin_pone
+L 0xdf9d apunta_casilla Mete en C un bit: 1 si la casilla HL esta ocupada
+L 0xdfa7 apunta_ocupada
+L 0xdfaa rebota Entra con la direccion en E y el sitio nuevo en HL; sale la direccion en A, y F07F distinto de 0 si ha chocado
+L 0xdfd2 cuartos_dos
+L 0xdfd3 cuartos_uno
+L 0xdfd4 gira
+L 0xdfd8 gira_un_cuarto
+L 0xdfe2 gira_entra
+L 0xdfe4 gira_otro
+L 0xdfe6 mira_choque
+L 0xe005 recta_derecha
+L 0xe006 recta_dos
+L 0xe007 recta_una
+L 0xe00a diagonal
+L 0xe018 diagonal_tres
+L 0xe019 diagonal_dos
+L 0xe01a diagonal_una
+L 0xe01b gira_lo_que_toque
+L 0xe02c mas_seis
+L 0xe02e mas_cuatro
+L 0xe030 mas_dos
+L 0xe032 direccion_nueva
+L 0xe03b mira_arriba
+L 0xe05c arriba_otra
+L 0xe064 arriba_derecha
+L 0xe066 rebota_suena
+L 0xe073 rebota_fin
+L 0xe075 gyolon
+L 0xe08f gyolon_sale
+L 0xe09d gyolon_por_la_derecha
+L 0xe0a2 gyolon_cabe
+L 0xe0b0 gyolon_mira_una
+L 0xe0c8 gyolon_fuera
+L 0xe0e8 gyolon_ojos
+L 0xe0f7 gyolon_ojo_2
+L 0xe0ff gyolon_ojo_3
+L 0xe101 gyolon_dibujo
+L 0xe104 gyolon_vuela
+L 0xe12f gyolon_avanza
+L 0xe132 gyolon_se_pone
+L 0xe13c bokepin Con la ficha de uno de los dos en F19A
+L 0xe14e bokepin_sale
+L 0xe15a bokepin_por_la_derecha
+L 0xe15d bokepin_cabe
+L 0xe174 bokepin_mira_una
+L 0xe18c bokepin_fuera
+L 0xe1ac bokepin_ojos
+L 0xe1bb bokepin_ojos_2
+L 0xe1c3 bokepin_ojos_3
+L 0xe1c5 bokepin_dibujo
+L 0xe1c8 bokepin_vuela
+L 0xe1fb bokepin_izquierda
+L 0xe200 bokepin_baja
+L 0xe212 bokepin_avanza
+L 0xe215 bokepin_se_pone
+L 0xe21f coge_ficha La ficha HL, a la de trabajo
+L 0xe228 deja_ficha Y de vuelta, a DE
+L 0xe231 los_dos_bokepin
+L 0xe250 vuelo_viejo No la llama nadie
+L 0xe260 vuelo_deprisa
+L 0xe262 vuelo_apunta
+L 0xe271 vuelo_mira_una
+L 0xe27d vuelo_revienta
+L 0xe288 vuelo_se_mueve
+L 0xe2b9 vuelo_izquierda
+L 0xe2be vuelo_baja
+L 0xe2d0 vuelo_avanza
+L 0xe2d3 vuelo_se_pone
+L 0xe2dd en_que_se_apoya De la ficha de trabajo: si tiene justo debajo un Gyolon, un Bokepin, el globo o un Flatter, apunta su ficha
+L 0xe2ee mira_ficha
+L 0xe306 ficha_siguiente
+L 0xe310 se_apoya
+L 0xe314 flatter Con la ficha de uno de los dos en F19A
+L 0xe32e flatter_sale
+L 0xe33c flatter_por_la_derecha
+L 0xe341 flatter_cabe
+L 0xe34f flatter_mira_una
+L 0xe367 flatter_fuera
+L 0xe387 flatter_gira
+L 0xe39a flatter_vuela
+L 0xe3b2 flatter_se_vuelve
+L 0xe3be flatter_avanza
+L 0xe3c7 flatter_derecha
+L 0xe3d5 flatter_se_pone
+L 0xe3df los_dos_flatter
+L 0xe3fe apoya_bomba
+L 0xe425 hay_solido A = FF si por alguna de las cuatro casillas de HL no se puede pasar
+L 0xe42d solido_una
+L 0xe437 solido_si
+L 0xe43a explosion
+L 0xe449 explosion_mide
+L 0xe45d explosion_filas
+L 0xe45e explosion_fila
+L 0xe461 explosion_casilla
+L 0xe4ad cuarto_abajo_derecha
+L 0xe4b1 cuarto_izquierda
+L 0xe4ba cuarto_abajo_izquierda
+L 0xe4bc cuarto_listo
+L 0xe4c0 explosion_escribe
+L 0xe4c1 explosion_siguiente
+L 0xe4e0 explosion_acaba
+L 0xe4f7 deja_seta
+L 0xe508 bomba
+L 0xe52c bomba_deja_de_subir
+L 0xe531 bomba_sube
+L 0xe549 bomba_suelta
+L 0xe557 bomba_mira_una
+L 0xe563 bomba_a_cero
+L 0xe567 bomba_dibujo
+L 0xe57d bomba_estalla
+L 0xe58e bomba_un_punto_menos
+L 0xe590 bomba_sitio
+L 0xe5ae bomba_en_el_suelo
+L 0xe5b8 bomba_sobre_alguien
+L 0xe5d1 bomba_se_aparta
+L 0xe5e4 bomba_va
+L 0xe5e7 bomba_atrapada
+L 0xe5f3 bomba_mira_hueco
+L 0xe605 bomba_se_pone
+L 0xe60b bomba_pinta
+L 0xe612 cara_de_dramin No mira si Dramin sigue vivo: si lo matan en ese momento, vuelve
+L 0xe628 apoya_hombre
+L 0xe63e hombre_vivo
+L 0xe65d salto Hacia donde toca moverse en este paso del salto, en A; E = 0 si esta saltando
+L 0xe673 salto_fase
+L 0xe67a salto_diagonal
+L 0xe680 salto_arriba
+L 0xe68c salto_lado
+L 0xe693 salto_izquierda
+L 0xe696 salto_cae
+L 0xe69e salto_cae_lado
+L 0xe6a5 salto_cae_izquierda
+L 0xe6a8 cae_o_descansa Si no hay suelo, abajo; si acaba de dar un paso, se para uno. E = 0 en los dos casos
+L 0xe6c0 con_los_pies_en_el_suelo
+L 0xe6cc acaba_el_paso
+L 0xe6dc mueve_hombre Un paso en la direccion A, si no hay techo ni seta
+L 0xe6ed hombre_mira_una
+L 0xe6fe hombre_topa
+L 0xe709 abajo
+L 0xe731 pone_bomba Tambien se llega con el disparo
+L 0xe772 lanza_bomba
+L 0xe787 al_globo
+L 0xe789 lanza_bomba_ya
+L 0xe7c0 saca_globo
+L 0xe7da anda A, 3 a la derecha y 7 a la izquierda. Si miraba al otro lado, primero se pone de frente
+L 0xe7ec anda_izquierda
+L 0xe7f6 se_vuelve
+L 0xe7fa anda_dibujo
+L 0xe80d anda_suena
+L 0xe813 empieza_salto
+L 0xe835 mira_a_la_derecha
+L 0xe839 salta
+L 0xe848 salto_largo
+L 0xe84c salto_apunta
+L 0xe859 aparta_hombre Si un bicho se le ha metido encima de lado, lo empuja: solo mata si no hay sitio o si viene de arriba
+L 0xe871 aparta_derecha
+L 0xe875 arriba_izquierda_libre
+L 0xe87f arriba_libre
+L 0xe88f aparta_derecha_2
+L 0xe893 mira_abajo_izquierda
+L 0xe89d nada_encima
+L 0xe89f aparta
+L 0xe8ac aparta_mueve
+L 0xe8be escurre HL, una casilla a un lado si solo se apoya en una esquina y tiene hueco. Vale para el hombre y para el huevo
+L 0xe8db pie_izquierdo_en_el_aire
+L 0xe8e5 hombre El turno del hombre
+L 0xe906 hombre_mira
+L 0xe917 hombre_mira_bicho
+L 0xe930 hombre_mira_otra
+L 0xe935 hombre_muere
+L 0xe93b hombre_hace
+L 0xe94d hombre_por_el_aire
+L 0xe952 hombre_obedece
+L 0xe95c mira_disparo
+L 0xe967 mira_direccion
+L 0xe973 mira_derecha
+L 0xe97b a_andar
+L 0xe980 mira_salto
+L 0xe98c a_saltar
+L 0xe98f hombre_escurre
+L 0xe998 hombre_se_pone
+L 0xe9be hombre_fin
+L 0xe9bf techo_gira Los huecos se corren una columna a la izquierda: cada 64 pasos hasta el nivel 8, cada 256 del 9 al 24, y nunca desde el 25
+L 0xe9d8 techo_repinta
+L 0xe9dd techo_hueco
+L 0xe9e3 techo_siguiente
+L 0xe9f8 sale_bola
+L 0xea1a bola_lado
+L 0xea26 bola_derecha
+L 0xea29 bola_cabe
+L 0xea46 adelanta_bokepin Si han muerto los dos, el primero no tarda mas de 16 pasos
+L 0xea5b lleva_globo Con el disparo y una direccion, el globo en el que va el hombre va hacia alli. Desde el nivel 17 no obedece
+L 0xea7c vuela_globo Con su ficha en F19A
+L 0xea8f globo_mira_una
+L 0xea9b globo_revienta
+L 0xeaa6 globo_se_mueve
+L 0xead0 globo_se_pone
+L 0xeada globo
+L 0xeaea pausa Tantas veces 255 vueltas de nada como diga F0DE: 25, 35 o 50
+L 0xeaee pausa_larga
+L 0xeaf1 pausa_corta
+L 0xeb00 pinta_2x2 USR6. El dibujo F0BB y los tres siguientes, en la VRAM de F09C
+L 0xeb21 pinta_dos Dos seguidas
+L 0xeb33 pinta_una Una sola
+L 0xeb40 a_la_pantalla El sitio de la VRAM de la casilla F09A, a F09C
+L 0xeb4c borra_pantalla USR5
+L 0xeb56 borra_fila
+L 0xeb59 borra_columna
+L 0xeb65 borra_vaciadas Las casillas que valen 2 pasan a 1 y las que valen 1, a 0 y a blanco en la pantalla
+L 0xeb70 vaciada
+L 0xeb8a vaciada_siguiente
+L 0xeb98 pinta_techo_y_explosion Los ladrillos, los cascotes, la explosion y el charco se pintan en todos los pasos
+L 0xeb9d pinta_casilla
+L 0xebab pinta_ladrillo
+L 0xebb1 pinta_cascote
+L 0xebb5 dibujo_ladrillo
+L 0xebba pinta_explosion
+L 0xebc5 pinta_esa
+L 0xebd6 pinta_siguiente
+L 0xebe4 pinta_en El dibujo DE, 2 x 2, en la casilla HL
+L 0xebf2 pinta_bola
+L 0xec00 bola_dibujo_2
+L 0xec09 bola_dibujo_3
+L 0xec0c bola_ahi
+L 0xec13 pinta_huevo
+L 0xec25 huevo_dibujo_2
+L 0xec2e huevo_dibujo_3
+L 0xec31 huevo_ahi
+L 0xec38 pinta_dramin
+L 0xec46 dramin_dibujo_2
+L 0xec4f dramin_dibujo_3
+L 0xec58 dramin_dibujo_4
+L 0xec5b dramin_ahi
+L 0xec62 pinta_gyolon
+L 0xec70 gyolon_dibujo_2
+L 0xec79 gyolon_dibujo_3
+L 0xec82 gyolon_dibujo_4
+L 0xec8b gyolon_dibujo_5
+L 0xec8e gyolon_ahi
+L 0xec95 pinta_bokepin_1
+L 0xec9d pinta_bokepin_2
+L 0xeca3 pinta_bokepin
+L 0xecae bokepin_dibujo_2
+L 0xecb7 bokepin_dibujo_3
+L 0xecc0 bokepin_dibujo_4
+L 0xecc9 bokepin_dibujo_5
+L 0xeccc bokepin_ahi
+L 0xecd0 pinta_flatter_1
+L 0xecd8 pinta_flatter_2
+L 0xecde pinta_flatter
+L 0xece9 flatter_dibujo_2
+L 0xecf2 flatter_dibujo_3
+L 0xecf5 flatter_ahi
+L 0xecf9 pinta_bomba
+L 0xed0e bomba_cuantos
+L 0xed0f bomba_suma
+L 0xed12 bomba_ahi
+L 0xed1a pinta_hombre
+L 0xed28 hombre_dibujo_2
+L 0xed31 hombre_dibujo_3
+L 0xed3a hombre_dibujo_4
+L 0xed43 hombre_dibujo_5
+L 0xed4c hombre_dibujo_6
+L 0xed4f hombre_ahi
+L 0xed56 pinta_globo
+L 0xed65 globo_a_seta El globo que habia se queda hecho una seta donde este
+L 0xed7c caras_del_final USR, linea 1280
+L 0xed85 cara_dramin
+L 0xed8e cara_gyolon
+L 0xed97 cara_bokepin_1
+L 0xeda0 cara_bokepin_2
+L 0xeda9 cara_pinta
+L 0xedad hombres_de_reserva USR, linea 1050. A la derecha, uno menos de los que hay
+L 0xedb5 reserva_borra_fila
+L 0xedb8 reserva_borra
+L 0xedd3 reserva_cuenta
+L 0xede5 reserva_uno
+L 0xedf4 pinta_record USR2. Si los puntos son mas que el record, lo cambia
+L 0xee0a pinta_puntos USR3
+L 0xee0d pinta_seis_cifras
+L 0xee15 pinta_bombas USR8
+L 0xee1d pinta_nivel USR4
+L 0xee23 pinta_dos_cifras
+L 0xee26 pinta_cifras
+L 0xee30 baja_con_dramin USR, linea 840
+L 0xee3f baja_una_fila USR, linea 850. Copia cada fila de la pantalla en la de abajo
+L 0xee47 baja_fila
+L 0xee6e pinta_hit_space HIT SPACE KEY, en la demostracion
+L 0xee76 hit_space_otra
+L 0xee80 hoja_menu USR, linea 460
+L 0xee85 hoja_teclas USR, linea 570
+L 0xee8a hoja_puntos USR, linea 580
+L 0xee8d hoja De la VRAM a la VRAM: las tres estan guardadas donde irian los dibujos de los sprites, que el juego no usa
+L 0xee98 hoja_fila
+L 0xeec7 letrero_viejo No la llama nadie
+L 0xeee0 suena_reventar
+L 0xeee5 suena_explosion
+L 0xeeea suena_charco
+L 0xeeef suena_bomba
+L 0xeef4 suena_pie_1
+L 0xeef9 suena_pie_2
+L 0xeefe suena_salto
+L 0xef03 suena_rebote
+L 0xef0f suena
+L 0xef1d suena_registro
+L 0xef26 un_sonido
+L 0xef31 un_sonido_2
+L 0xef39 un_sonido_3
+L 0xef41 un_sonido_4
+L 0xef49 un_sonido_5
+L 0xef51 un_sonido_6
+L 0xef59 un_sonido_7
+L 0xef61 un_sonido_8
+L 0xef68 esc_y_return
+L 0xef7c lee_mando
+L 0xef93 mira_mando
+L 0xefa0 direccion_leida
+L 0xefa5 mira_gatillo
+L 0xefb2 gatillo_leido
+L 0xefb8 alguien_pulsa En la demostracion: A = FF si el espacio o el boton de un mando esta apretado, y cual, en F0DA
+L 0xefba mira_a_quien
+L 0xefca ha_sido_ese
+L 0xefd8 lee_guion Deja en F0DB y F0DC lo que diga el guion. Sale con el acarreo a 0 cuando se acaba
+L 0xeff9 guion_sigue
+C 0xda00 Ningun sonido pendiente
+C 0xda03 A cero
+C 0xda05 Y nada que contar
+C 0xda09 El reloj baja uno por paso; todo va a su compas
+C 0xda0d El reloj
+C 0xda10 El mando
+C 0xda13 Con que se juega
+C 0xda16 De 3 en adelante es la demostracion
+C 0xda1a El guion en vez del mando
+C 0xda1d Se ha acabado esta parte del guion
+C 0xda1e ESC y RETURN
+C 0xda21 Los cascotes caen
+C 0xda24 La bomba se pega a lo que tenga debajo
+C 0xda27 El huevo o su charco
+C 0xda2a El hombre: ha muerto, o en que se apoya
+C 0xda2d Que ha pasado
+C 0xda30 Muerto
+C 0xda32 No se mueve nadie mas, solo se pinta
+C 0xda34 Las plantas
+C 0xda37 La bola de fuego
+C 0xda3a Dramin
+C 0xda3d Su cara al soltar el huevo
+C 0xda40 El globo
+C 0xda43 Gyolon
+C 0xda46 Los dos Bokepin
+C 0xda49 Los dos Flatter
+C 0xda4c La bomba
+C 0xda4f La explosion
+C 0xda52 El hombre
+C 0xda55 El techo da vueltas
+C 0xda58 Sale otra bola de fuego
+C 0xda5b Adelanta a los Bokepin
+C 0xda5e El globo, con el mando
+C 0xda61 Un sonido
+C 0xda68 Borra las casillas que se han quedado vacias
+C 0xda6b El hombre
+C 0xda6e La bola de fuego
+C 0xda71 El huevo
+C 0xda74 Dramin
+C 0xda77 El globo
+C 0xda7a Gyolon
+C 0xda7d Los Bokepin
+C 0xda83 Los Flatter
+C 0xda89 La bomba
+C 0xda8c Los ladrillos, la explosion y el charco
+C 0xda8f Las cifras de las bombas
+C 0xda92 Y a la pantalla
+C 0xda95 En la demostracion
+C 0xda98 Sin mando no se juega: es el guion
+C 0xda9a no se escriben los puntos
+C 0xda9d Algo que contar al BASIC?
+C 0xdaa0 Nada
+C 0xdaa3 Quita el bit de haber salido
+C 0xdaa5 Si ha muerto o hay pausa, las plantas dan un paso mas
+C 0xdaa9 En la demostracion
+C 0xdaac 0 a 2, alguien juega
+C 0xdab0 HIT SPACE KEY
+C 0xdab3 Mira si alguien pulsa el disparo
+C 0xdab6 Nadie
+C 0xdab9 Alguien: vuelve al BASIC, que saca el menu
+C 0xdaba La pausa, que es la velocidad del juego
+C 0xdad0 Con que se juega
+C 0xdad3 La demostracion es 0xFF
+C 0xdad5 Jugando, el registro R; en la demostracion, bytes de la memoria
+C 0xdad7 Por donde va
+C 0xdada Hasta 0xD700
+C 0xdade Ha llegado al final?
+C 0xdae1 Todavia no ha llegado
+C 0xdae3 Vuelta a empezar desde 0xD7FF
+C 0xdae6 Hacia atras
+C 0xdae7 Por donde va el azar de la demostracion
+C 0xdaea Por eso la demostracion sale siempre igual
+C 0xdaeb El ultimo numero al azar
+C 0xdaef El anterior
+C 0xdaf3 R, que cambia con cada instruccion
+C 0xdaf5 Mezclado con el anterior
+C 0xdaf6 El ultimo numero al azar
+C 0xdb00 Nada que sumar
+C 0xdb05 Un Bokepin o un Flatter
+C 0xdb0a Un Gyolon o una bola de fuego
+C 0xdb0f La bomba estaba apoyada en un bicho
+C 0xdb14 Un Dramin, o el premio del nivel
+C 0xdb17 Los puntos
+C 0xdb1a No mira si se pasa: con 65.536 decenas vuelve a cero
+C 0xdb1b Los puntos
+C 0xdb1e Las cifras
+C 0xdb22 Se descuentan una a una
+C 0xdb25 Las decenas de millar
+C 0xdb2d La cifra
+C 0xdb30 Los millares
+C 0xdb39 La cifra
+C 0xdb3c Las centenas
+C 0xdb45 La cifra
+C 0xdb48 Las decenas
+C 0xdb51 La cifra
+C 0xdb54 Las unidades
+C 0xdb5d La cifra
+C 0xdb5f Y el cero del final
+C 0xdb63 Ninguna todavia
+C 0xdb66 Le quita DE
+C 0xdb68 Ya no cabe
+C 0xdb6a Una mas
+C 0xdb6d Devuelve lo quitado de mas
+C 0xdb6f El nivel
+C 0xdb73 Un byte: tras el 255 viene el 0
+C 0xdb75 Sus dos cifras
+C 0xdb79 El nivel
+C 0xdb7c El nivel es de un byte
+C 0xdb7e En decenas
+C 0xdb81 Del 100 en adelante la primera "cifra" pasa de 9 y se ve una letra
+C 0xdb86 Las decenas
+C 0xdb88 Las unidades
+C 0xdb8a Sus dos cifras
+C 0xdb8e Las bombas
+C 0xdb91 Las bombas tambien
+C 0xdb93 En decenas
+C 0xdb9b Las decenas
+C 0xdb9d Las unidades
+C 0xdb9f Toda la memoria del juego
+C 0xdba2 768 bytes
+C 0xdba5 A FF
+C 0xdbab Los 768
+C 0xdbad Las ocho columnas que no son tablero
+C 0xdbb0 Desde la fila 2, columna 1
+C 0xdbb3 Nada
+C 0xdbb5 21 filas
+C 0xdbb8 24 columnas
+C 0xdbbe A la fila de abajo
+C 0xdbc8 Una fila
+C 0xdbcc Arriba a la izquierda
+C 0xdbce Arriba a la derecha
+C 0xdbd0 Abajo a la derecha
+C 0xdbd2 Abajo a la izquierda
+C 0xdbd6 El reloj
+C 0xdbd9 Uno de cada 64 pasos
+C 0xdbdc Hasta la columna 24 de la fila 22
+C 0xdbdf Desde la 1
+C 0xdbe2 Las dos casillas del suelo, juntas
+C 0xdbe3 La casilla de la planta
+C 0xdbe5 La de al lado
+C 0xdbe7 La que tenga algo
+C 0xdbe8 Marchita del todo
+C 0xdbea Ni eso
+C 0xdbec Se queda con el dibujo de la marchita
+C 0xdbef y las casillas en 1: al paso siguiente se borra
+C 0xdbf3 Cascotes
+C 0xdbf5 Ni cascotes
+C 0xdbf7 Un brote
+C 0xdbfd Donde se pinta
+C 0xdc00 Las dos casillas
+C 0xdc02 El dibujo del brote: solo la fila de abajo
+C 0xdc05 El dibujo
+C 0xdc08 Su sitio en la VRAM
+C 0xdc0b Dos casillas
+C 0xdc12 El brote pasa a capullo
+C 0xdc14 Ni un brote
+C 0xdc16 Su dibujo
+C 0xdc1b El capullo se abre
+C 0xdc1d Ni un capullo
+C 0xdc1f La flor: con ella se saca el globo
+C 0xdc24 La flor se marchita
+C 0xdc26 Ni una flor
+C 0xdc28 Marchita
+C 0xdc2d La planta ya ocupa dos filas
+C 0xdc30 La etapa siguiente
+C 0xdc32 La fila de arriba
+C 0xdc34 Donde se pinta
+C 0xdc37 El dibujo
+C 0xdc3b Sus cuatro casillas
+C 0xdc3e Su sitio en la VRAM
+C 0xdc41 La pinta
+C 0xdc46 Dos columnas mas alla
+C 0xdc4a Se ha acabado la fila?
+C 0xdc4d Queda fila
+C 0xdc50 El reloj
+C 0xdc53 Uno de cada dos pasos
+C 0xdc56 21 filas, de abajo arriba
+C 0xdc58 Desde la fila 21, columna 24
+C 0xdc5b Una fila
+C 0xdc5e Que hay
+C 0xdc5f Un cascote?
+C 0xdc61 No
+C 0xdc63 Lo quita de aqui
+C 0xdc66 La de debajo
+C 0xdc67 Hay algo?
+C 0xdc68 Un hueco es 0
+C 0xdc69 Ocupada
+C 0xdc6b Libre: cae
+C 0xdc71 Vuelve a ponerlo
+C 0xdc73 Hacia la izquierda
+C 0xdc75 Hasta la columna 0
+C 0xdc7a A la fila de arriba
+C 0xdc80 Las 21
+C 0xdc84 El dibujo del ladrillo de un golpe
+C 0xdc87 El dibujo
+C 0xdc8b La columna
+C 0xdc8c Las cinco cifras de la columna
+C 0xdc8e En la fila 1
+C 0xdc90 La casilla del techo
+C 0xdc91 El tablero
+C 0xdc93 El ladrillo
+C 0xdc95 Ya no lo habia
+C 0xdc96 Un golpe: F2 pasa a F1
+C 0xdc97 Y F1 seria F0, que ahi es que se rompe
+C 0xdc99 Quedaba uno
+C 0xdc9b Un hueco, y a borrarlo
+C 0xdc9d Como queda
+C 0xdca2 Debajo
+C 0xdca5 Cae un cascote, se rompa o no
+C 0xdca7 Donde se pinta
+C 0xdcaa Su sitio en la VRAM
+C 0xdcad Pinta el cascote
+C 0xdcb1 La copia
+C 0xdcb4 Una fila menos una
+C 0xdcb7 Arriba a la izquierda
+C 0xdcb8 Copiada
+C 0xdcbb Arriba a la derecha
+C 0xdcbc Copiada
+C 0xdcbe A la fila de abajo
+C 0xdcc0 Abajo a la izquierda
+C 0xdcc1 Copiada
+C 0xdcc4 Abajo a la derecha
+C 0xdcc5 Copiada
+C 0xdcc7 Las cuatro
+C 0xdcca La copia de las cuatro casillas
+C 0xdccd Una a una
+C 0xdcd0 Que clase de cosa es
+C 0xdcd2 La explosion o el charco
+C 0xdcd4 Si es ella, ya esta
+C 0xdcd7 Las cuatro
+C 0xdcd9 Ninguna
+C 0xdcdb Si
+C 0xdcde El dibujo del ladrillo de un golpe
+C 0xdce1 Y su casilla
+C 0xdce5 El dibujo del de dos golpes
+C 0xdce8 Y su casilla
+C 0xdcea El dibujo
+C 0xdced La fila 1, columna 1
+C 0xdcf0 La casilla que se pinta
+C 0xdcf3 24 ladrillos
+C 0xdcf5 En el tablero
+C 0xdcf9 Desde el primero
+C 0xdcfc Los 24
+C 0xdd00 Su sitio en la VRAM
+C 0xdd03 Lo pinta
+C 0xdd08 El siguiente
+C 0xdd09 La casilla que se pinta
+C 0xdd0f Dos pasos hasta borrarse
+C 0xdd11 Donde se pinta
+C 0xdd14 Las cuatro casillas
+C 0xdd17 La estrella azul
+C 0xdd1a El dibujo
+C 0xdd1d Su sitio en la VRAM
+C 0xdd20 La pinta
+C 0xdd23 Los sonidos
+C 0xdd26 El de reventar
+C 0xdd29 Una fila
+C 0xdd2d Arriba a la izquierda
+C 0xdd2f De la 8 a la 1
+C 0xdd31 Sube
+C 0xdd33 y a la izquierda
+C 0xdd35 Izquierda
+C 0xdd3b Abajo a la izquierda
+C 0xdd3f Baja
+C 0xdd42 Abajo
+C 0xdd48 Abajo a la derecha
+C 0xdd4c Baja
+C 0xdd4f Derecha
+C 0xdd55 Arriba a la derecha
+C 0xdd59 Sube
+C 0xdd5d Arriba
+C 0xdd5f Con 0 no se mueve
+C 0xdd63 Si la hay
+C 0xdd68 El reloj
+C 0xdd6c Dos dibujos que se turnan
+C 0xdd6e El dibujo 90 o el 91
+C 0xdd70 La bola de fuego: su dibujo
+C 0xdd74 Se mueve uno de cada dos pasos
+C 0xdd77 Donde esta
+C 0xdd7b Le ha dado la explosion?
+C 0xdd80 No
+C 0xdd83 Un golpe al techo
+C 0xdd88 Fuera
+C 0xdd8b La estrella
+C 0xdd8e Si
+C 0xdd90 Esta explosion ha matado
+C 0xdd93 50 puntos; la hoja del menu dice 200
+C 0xdd97 De donde estaba
+C 0xdd9a Se borra
+C 0xdd9f Los pasos que le quedan en esta direccion
+C 0xdda2 Uno menos
+C 0xdda3 Ninguno: descansa
+C 0xdda5 La bola de fuego: los pasos que le quedan
+C 0xdda8 Hacia donde va
+C 0xddab Un paso
+C 0xddae El sitio de paso, que nadie lee
+C 0xddb2 Que hay alli
+C 0xddb7 No sube de la fila 8
+C 0xddb9 Demasiado alta
+C 0xddbb Ni baja de la 20
+C 0xddc0 Por debajo?
+C 0xddc3 Demasiado baja
+C 0xddc5 Las cuatro casillas
+C 0xddcc Una seta o la pared
+C 0xddd0 Las cuatro
+C 0xddd2 Lo demas lo atraviesa
+C 0xddd7 Otra direccion al azar
+C 0xddda De 1 a 8
+C 0xdddc Direcciones del 1 al 8
+C 0xdddd La bola de fuego: hacia donde va
+C 0xdde2 Los turnos de descanso
+C 0xdde6 Uno menos
+C 0xdde8 Todavia descansa
+C 0xddea Los tres de la proxima vez
+C 0xdded Cuantos pasos dara: de 0 a 3
+C 0xddf0 Con el 0, la cuenta empieza en 255 y no descansa en mucho rato
+C 0xddf2 La bola de fuego: los pasos que le quedan
+C 0xddf5 Donde esta ahora
+C 0xddf8 La bola de fuego: su dibujo
+C 0xddfb En el tablero
+C 0xddff El lado derecho
+C 0xde02 El izquierdo
+C 0xde07 Cuanto mide
+C 0xde0a El ancho cuenta los dos lados
+C 0xde0d La fila de arriba
+C 0xde12 A la de abajo
+C 0xde15 El charco: el lado izquierdo
+C 0xde19 La fila de abajo
+C 0xde1e El lado izquierdo
+C 0xde21 Lo que le queda
+C 0xde27 Se acabo: ni huevo ni charco
+C 0xde2a Las casillas, a borrar
+C 0xde2f En el ultimo paso
+C 0xde34 solo si cae en columna par
+C 0xde38 Una casilla mas a la izquierda
+C 0xde3a La columna
+C 0xde3c Hasta el borde
+C 0xde3e El charco: el lado izquierdo
+C 0xde41 Una mas a la derecha
+C 0xde46 La columna
+C 0xde48 Hasta el borde
+C 0xde4c El charco: el lado derecho
+C 0xde4f El reloj
+C 0xde52 Dos dibujos que se turnan
+C 0xde54 El dibujo 14 o el 15
+C 0xde56 En el tablero: el que lo toque muere
+C 0xde59 El charco: los pasos que le quedan
+C 0xde5d Un paso menos
+C 0xde5f Los sonidos
+C 0xde62 El del charco
+C 0xde65 En que fase esta: 0 no hay, 1 ya es charco, de 2 a 4 huevo
+C 0xde6a El charco
+C 0xde72 Donde esta
+C 0xde75 Se guarda el sitio
+C 0xde76 Le ha dado la explosion?
+C 0xde7d A charco: ni puntos ni golpe al techo
+C 0xde7f El huevo: la fase
+C 0xde82 La estrella
+C 0xde8a Se borra
+C 0xde8e Dos filas mas abajo
+C 0xde95 Lo que tiene debajo
+C 0xde97 La otra
+C 0xde9a Solido?
+C 0xde9e Se escurre si solo se apoya en una esquina
+C 0xdea3 Mientras cae, la cuenta no empieza
+C 0xdea5 El huevo: la cuenta
+C 0xdea9 Una fila mas abajo
+C 0xdeae Donde esta ahora
+C 0xdeb1 La fase
+C 0xdeb4 De la fase
+C 0xdeb6 Entero, rajado o roto
+C 0xdeb8 El huevo: su dibujo
+C 0xdebb En el tablero
+C 0xdebe La cuenta
+C 0xdec2 Uno menos
+C 0xdec5 Otros ocho pasos
+C 0xdeca Uno menos
+C 0xdecb La fase siguiente
+C 0xdecc Aun no se ha roto
+C 0xdecf El charco empieza donde estaba
+C 0xded2 El charco: el lado izquierdo
+C 0xded5 y mide dos casillas
+C 0xded6 El charco: el lado derecho
+C 0xded9 Siete pasos
+C 0xdedb El charco: los pasos que le quedan
+C 0xdedf Si esta
+C 0xdee4 Donde esta
+C 0xdee7 Se guarda el sitio
+C 0xdee8 Le ha dado la explosion?
+C 0xdeed No
+C 0xdef0 Fuera
+C 0xdef3 Dos pasos hasta borrarse
+C 0xdef6 Las cuatro casillas, a borrar
+C 0xdefb Un golpe al techo
+C 0xdeff La estrella
+C 0xdf02 Si
+C 0xdf04 Esta explosion ha matado
+C 0xdf07 500 puntos
+C 0xdf0b El reloj
+C 0xdf10 Uno de cada dos pasos
+C 0xdf12 El bit 1 y el 2 del reloj eligen
+C 0xdf16 Las alas: en medio
+C 0xdf1a Con el bit 1 puesto
+C 0xdf1e arriba
+C 0xdf22 o abajo
+C 0xdf24 Dramin: su dibujo
+C 0xdf27 El reloj
+C 0xdf2a Se mueve uno de cada ocho pasos
+C 0xdf2f Al azar
+C 0xdf33 y uno de cada cuatro de esos
+C 0xdf3a Se borra de donde estaba
+C 0xdf3e Hacia donde va
+C 0xdf42 1 a la derecha, 0 a la izquierda
+C 0xdf44 A la izquierda
+C 0xdf47 La columna
+C 0xdf4a El borde izquierdo
+C 0xdf4f La columna
+C 0xdf51 El derecho
+C 0xdf55 Cambia de lado
+C 0xdf59 De 0 a 1 y de 1 a 0
+C 0xdf5b Dramin: hacia donde va
+C 0xdf5e Donde esta ahora
+C 0xdf61 Dramin: su dibujo
+C 0xdf64 En el tablero
+C 0xdf68 El reloj
+C 0xdf6b Dos pasos seguidos de cada 64
+C 0xdf6e Ahora no toca
+C 0xdf70 Solo en columna impar, para que el huevo caiga sobre el sitio de una planta
+C 0xdf73 Las dos casillas de debajo
+C 0xdf7a Libres?
+C 0xdf7b Las dos vacias
+C 0xdf7c Y que no haya otro huevo
+C 0xdf81 ni charco
+C 0xdf87 El huevo, debajo de Dramin
+C 0xdf8a El huevo: la cuenta
+C 0xdf8d Tres pasos hasta la fase siguiente, si no cae
+C 0xdf91 Huevo entero
+C 0xdf94 Su casilla
+C 0xdf97 La cara de haber puesto
+C 0xdf99 Dramin: su dibujo
+C 0xdf9d Los de antes, un sitio a la izquierda
+C 0xdf9f Que hay
+C 0xdfa0 De 10 en adelante estorba
+C 0xdfa2 Ocupada
+C 0xdfa4 Libre
+C 0xdfaa Sin apuntar
+C 0xdfac La esquina
+C 0xdfad Arriba a la izquierda: acabara en el bit 3
+C 0xdfb1 Arriba a la derecha: el 2
+C 0xdfb5 A la fila de abajo
+C 0xdfba Abajo a la derecha: el 1
+C 0xdfbe Abajo a la izquierda: el 0
+C 0xdfc2 Cuantos cuartos de vuelta hay que girar el dibujo
+C 0xdfc4 para que la direccion quede como si fuera 1 o 2
+C 0xdfc5 1 o 2
+C 0xdfc7 1 y 2: ninguno
+C 0xdfc9 3 o 4
+C 0xdfcb 3 y 4: uno
+C 0xdfcd 5 o 6
+C 0xdfcf 5 y 6: dos
+C 0xdfd1 7 y 8: tres
+C 0xdfd2 Tercero
+C 0xdfd3 Segundo
+C 0xdfd6 No hay que girarlo
+C 0xdfd8 Un cuarto de vuelta: cada esquina pasa a la siguiente
+C 0xdfda La que se sale por la izquierda
+C 0xdfde vuelve a entrar por la derecha
+C 0xdfe7 Las cuatro esquinas
+C 0xdfe9 Sin girar
+C 0xdfed Todavia no ha chocado
+C 0xdff2 Nada delante
+C 0xdff4 Ha chocado
+C 0xdff7 Recta o diagonal?
+C 0xdffb Recta: la esquina de delante a la izquierda
+C 0xdfff y la de delante a la derecha
+C 0xe003 Las dos: media vuelta
+C 0xe005 Solo la derecha: tres cuartos
+C 0xe006 Dos cuartos
+C 0xe007 Solo la izquierda: un cuarto
+C 0xe00a En diagonal, la de atras no cuenta
+C 0xe00e La de la izquierda
+C 0xe012 La de la derecha
+C 0xe018 Tres
+C 0xe019 Dos
+C 0xe01b Cuartos de vuelta
+C 0xe01e De cuartos a direcciones: dos por cuarto
+C 0xe022 Dos cuartos
+C 0xe026 Un cuarto
+C 0xe02a Recto, sin choque
+C 0xe02c Seis
+C 0xe02e Cuatro
+C 0xe030 Dos
+C 0xe033 La de antes mas el giro
+C 0xe034 De la 8 se pasa a la 1
+C 0xe03a Lo que sobra de 8
+C 0xe03e Las cuatro primeras filas
+C 0xe046 Mas abajo, vale la que ha salido
+C 0xe048 Arriba del todo, aunque no haya chocado,
+C 0xe04d al azar
+C 0xe054 La mitad de las veces
+C 0xe058 hacia abajo
+C 0xe060 Una de cada cuatro, abajo a la izquierda
+C 0xe064 Y otra, abajo a la derecha
+C 0xe066 Ha chocado?
+C 0xe06d Los sonidos
+C 0xe070 El del rebote
+C 0xe073 La direccion
+C 0xe075 El nivel
+C 0xe078 Solo en el 4, el 8, el 12...
+C 0xe07a El resto de dividir entre 4
+C 0xe07d Esta fuera?
+C 0xe083 Lo que falta para que salga
+C 0xe086 Ya
+C 0xe087 Ya es cero?
+C 0xe08b Un paso menos
+C 0xe08f De que lado
+C 0xe096 Fila 5, columna 1
+C 0xe099 y sube a la izquierda
+C 0xe09d Fila 5, columna 23
+C 0xe0a0 y sube a la derecha
+C 0xe0a2 Donde
+C 0xe0a5 Hacia donde
+C 0xe0a8 Lo que hay alli
+C 0xe0ab La copia de las cuatro casillas
+C 0xe0ae Las cuatro casillas
+C 0xe0b0 Que hay
+C 0xe0b1 Algo por el que no se pasa
+C 0xe0b3 Lo vuelve a intentar al paso siguiente
+C 0xe0b7 Sale
+C 0xe0b9 Gyolon: su dibujo
+C 0xe0bc Para la proxima vez, 384 pasos
+C 0xe0bf Se apunta ya
+C 0xe0c2 Los sonidos
+C 0xe0c5 Tenia que ser set 1,(hl): asi no suena nada al salir
+C 0xe0c8 Donde esta
+C 0xe0cb Se guarda el sitio
+C 0xe0cc Le ha dado la explosion?
+C 0xe0d1 No
+C 0xe0d4 Fuera
+C 0xe0d8 Un golpe al techo
+C 0xe0dc La estrella
+C 0xe0df Si
+C 0xe0e1 Esta explosion ha matado
+C 0xe0e4 50 puntos; la hoja del menu dice 200
+C 0xe0e8 El reloj
+C 0xe0eb Uno de cada dos pasos
+C 0xe0ed En los impares no cambia
+C 0xe0ef El bit 2 y el 3 del reloj eligen
+C 0xe0f3 El ojo en el centro
+C 0xe0f7 Con el bit 2 puesto
+C 0xe0fb a un lado
+C 0xe0ff o al otro
+C 0xe101 Gyolon: su dibujo
+C 0xe104 El reloj
+C 0xe107 Con 0 se mueve en todos los pasos; con otro numero iria mas despacio
+C 0xe10a De donde estaba
+C 0xe10d Se borra
+C 0xe111 Hacia donde va
+C 0xe114 Se guarda la de antes
+C 0xe115 Un paso
+C 0xe11b Con que choca
+C 0xe11f La direccion que sale
+C 0xe122 Ha chocado?
+C 0xe128 Si: cierra el ojo y no se mueve
+C 0xe12a Gyolon: su dibujo
+C 0xe12f Donde esta ahora
+C 0xe132 Gyolon: donde esta
+C 0xe135 Gyolon: su dibujo
+C 0xe138 En el tablero
+C 0xe13c Esta fuera?
+C 0xe142 Lo que falta para que salga
+C 0xe145 Ya
+C 0xe146 Ya es cero?
+C 0xe149 Un paso menos
+C 0xe14a La ficha de trabajo: lo que falta, o en quien se apoya
+C 0xe14e De que lado
+C 0xe155 Fila 6, columna 2
+C 0xe15a Fila 6, columna 22
+C 0xe15d Donde
+C 0xe161 Hacia donde: arriba o abajo a la derecha
+C 0xe169 2 o 4
+C 0xe16c Lo que hay alli
+C 0xe16f La copia de las cuatro casillas
+C 0xe172 Las cuatro casillas
+C 0xe174 Que hay
+C 0xe175 Algo por el que no se pasa
+C 0xe177 Lo vuelve a intentar al paso siguiente
+C 0xe17b Sale, con un 81, que es de Gyolon: hasta el paso siguiente se le ve la cara del final
+C 0xe17d La ficha de trabajo: el dibujo
+C 0xe180 Para la proxima vez, 32 pasos
+C 0xe183 La ficha de trabajo: lo que falta, o en quien se apoya
+C 0xe186 Los sonidos
+C 0xe189 Otra vez bit por set: no suena al salir
+C 0xe18c Donde esta
+C 0xe18f Se guarda el sitio
+C 0xe190 Le ha dado la explosion?
+C 0xe195 No
+C 0xe198 Fuera
+C 0xe19c Un golpe al techo
+C 0xe1a0 La estrella
+C 0xe1a3 Si
+C 0xe1a5 Esta explosion ha matado
+C 0xe1a8 10 puntos
+C 0xe1ac El reloj
+C 0xe1af Uno de cada dos pasos
+C 0xe1b3 El bit 1 y el 2 del reloj eligen
+C 0xe1b7 Los ojos al frente
+C 0xe1bb Con el bit 1 puesto
+C 0xe1bf a un lado
+C 0xe1c3 o al otro
+C 0xe1c5 La ficha de trabajo: el dibujo
+C 0xe1c8 El reloj
+C 0xe1cb Se mueve uno de cada dos pasos
+C 0xe1ce De donde estaba
+C 0xe1d1 Se borra
+C 0xe1d5 Hacia donde va
+C 0xe1d8 Se guarda la de antes
+C 0xe1d9 Un paso
+C 0xe1df Con que choca
+C 0xe1e3 La direccion que sale
+C 0xe1e6 Ha chocado?
+C 0xe1ec Si: aprieta los ojos
+C 0xe1ee La ficha de trabajo: el dibujo
+C 0xe1f1 Hacia donde sale
+C 0xe1f4 A la derecha
+C 0xe1f8 Una columna
+C 0xe1fb A la izquierda
+C 0xe1ff Una columna
+C 0xe200 Dos filas mas abajo
+C 0xe205 Libre?
+C 0xe207 Las dos de debajo
+C 0xe20a No hay sitio
+C 0xe20c Si lo esta, se queda una fila mas abajo: baja al rebotar de lado
+C 0xe212 Donde esta ahora
+C 0xe215 La ficha de trabajo: donde esta
+C 0xe218 La ficha de trabajo: el dibujo
+C 0xe21b En el tablero
+C 0xe21f La de trabajo
+C 0xe222 Seis bytes
+C 0xe228 La de trabajo
+C 0xe22b Seis bytes
+C 0xe231 El primero
+C 0xe23a El primer Bokepin: su ficha
+C 0xe240 El segundo
+C 0xe249 El segundo Bokepin: su ficha
+C 0xe250 Si la hay
+C 0xe255 El numero del and de mas abajo
+C 0xe258 El dibujo 40
+C 0xe25c Uno de cada cuatro pasos
+C 0xe260 Los demas, uno de cada dos
+C 0xe262 Se escribe dentro de la instruccion
+C 0xe263 Donde esta
+C 0xe266 Le ha dado la explosion?
+C 0xe26c Las cuatro casillas
+C 0xe275 La bola de fuego tambien lo revienta
+C 0xe27e Fuera
+C 0xe281 La ficha de trabajo: donde esta
+C 0xe284 La estrella
+C 0xe288 El reloj
+C 0xe28b El numero que se cambia
+C 0xe28e La ficha de trabajo: donde esta
+C 0xe294 Se borra
+C 0xe298 La ficha de trabajo: hacia donde va
+C 0xe29c Un paso
+C 0xe2a2 Con que choca
+C 0xe2a6 La ficha de trabajo: hacia donde va
+C 0xe2a9 Ha chocado?
+C 0xe2af Hacia donde sale
+C 0xe2b6 A la derecha
+C 0xe2bd A la izquierda
+C 0xe2be Dos filas mas abajo
+C 0xe2c3 Libre?
+C 0xe2ca Una fila mas abajo
+C 0xe2d0 La ficha de trabajo: donde esta
+C 0xe2d3 La ficha de trabajo: donde esta
+C 0xe2d6 La ficha de trabajo: el dibujo
+C 0xe2d9 En el tablero
+C 0xe2dd Sin nadie debajo
+C 0xe2de La ficha de trabajo: en quien se apoya
+C 0xe2e1 Donde esta
+C 0xe2e4 Dos filas mas abajo
+C 0xe2e9 Desde la ficha de Gyolon
+C 0xe2ec Seis: Gyolon, los Bokepin, el globo y los Flatter
+C 0xe2f1 Esta fuera?
+C 0xe2f8 Quedan
+C 0xe2f9 Donde esta ese
+C 0xe2fc La direccion del otro
+C 0xe300 Justo debajo?
+C 0xe307 Las fichas van de fila en fila
+C 0xe310 Ira a donde vaya el
+C 0xe314 El nivel
+C 0xe317 Solo en el 3, el 7, el 11...
+C 0xe31c Esta fuera?
+C 0xe322 Lo que falta para que salga
+C 0xe325 Ya
+C 0xe326 Ya es cero?
+C 0xe329 Un paso menos
+C 0xe32a La ficha de trabajo: lo que falta, o en quien se apoya
+C 0xe32e De que lado
+C 0xe335 Fila 5, columna 2
+C 0xe338 hacia la derecha
+C 0xe33c Fila 5, columna 22
+C 0xe33f hacia la izquierda
+C 0xe341 Donde
+C 0xe344 Hacia donde
+C 0xe347 Lo que hay alli
+C 0xe34a La copia de las cuatro casillas
+C 0xe34d Las cuatro casillas
+C 0xe34f Que hay
+C 0xe350 Algo por el que no se pasa
+C 0xe352 Lo vuelve a intentar al paso siguiente
+C 0xe356 Sale
+C 0xe358 La ficha de trabajo: el dibujo
+C 0xe35b Para la proxima vez, 768 pasos
+C 0xe35e La ficha de trabajo: lo que falta, o en quien se apoya
+C 0xe361 Los sonidos
+C 0xe364 Tambien aqui bit por set
+C 0xe367 Donde esta
+C 0xe36a Se guarda el sitio
+C 0xe36b Le ha dado la explosion?
+C 0xe370 No
+C 0xe373 Fuera
+C 0xe377 Un golpe al techo
+C 0xe37b La estrella
+C 0xe37e Si
+C 0xe380 Esta explosion ha matado
+C 0xe383 10 puntos; la hoja del menu dice 50
+C 0xe387 El reloj
+C 0xe38b Cuatro dibujos, uno por paso
+C 0xe38d De 40 a 43
+C 0xe38f La ficha de trabajo: el dibujo
+C 0xe393 Ocho pasos se mueve en todos
+C 0xe397 y otros ocho, uno de cada dos
+C 0xe39a La ficha de trabajo: donde esta
+C 0xe39d De donde estaba
+C 0xe3a0 Se borra
+C 0xe3a5 La columna
+C 0xe3a7 El borde izquierdo
+C 0xe3ae El derecho
+C 0xe3b3 Cambia de lado
+C 0xe3b7 Al reves
+C 0xe3ba y baja una fila
+C 0xe3be Hacia donde va
+C 0xe3c1 A la derecha
+C 0xe3c5 A la izquierda
+C 0xe3c9 Hasta la fila 21
+C 0xe3d3 Que no la pase: no mira si hay algo en medio
+C 0xe3d5 Donde esta ahora
+C 0xe3d8 La ficha de trabajo: el dibujo
+C 0xe3db En el tablero
+C 0xe3df El primero
+C 0xe3e8 El primer Flatter: su ficha
+C 0xe3ee El segundo
+C 0xe3f7 El segundo Flatter: su ficha
+C 0xe3fe Si la hay
+C 0xe403 Donde esta
+C 0xe406 Se borra
+C 0xe40b Su ficha, a la de trabajo
+C 0xe40e La ficha de trabajo: donde esta
+C 0xe416 Se apoya en alguien?
+C 0xe419 Y de vuelta
+C 0xe41c La bomba: donde esta
+C 0xe428 La copia de las cuatro casillas
+C 0xe42b Las cuatro
+C 0xe42e De 20 en adelante
+C 0xe430 Una basta
+C 0xe43a Lo que le queda
+C 0xe43f Los sonidos
+C 0xe442 El de la explosion
+C 0xe444 El ultimo paso
+C 0xe448 mide lo mismo que el anterior: lo borra
+C 0xe449 El lado es 10 menos el doble de lo que queda
+C 0xe44a El doble de lo que queda
+C 0xe450 Su esquina de arriba a la izquierda
+C 0xe454 Aun sin sitio
+C 0xe457 Donde estaba la bomba
+C 0xe45a La explosion: su esquina
+C 0xe463 Por debajo de la fila 22
+C 0xe46b Fuera
+C 0xe46f Por encima de la 2: el techo no lo toca
+C 0xe477 Fuera
+C 0xe47a La columna 0
+C 0xe47c Fuera
+C 0xe480 De la 25 en adelante
+C 0xe482 La columna 25
+C 0xe487 Lo que queda
+C 0xe48a En el ultimo paso escribe 1: a borrar
+C 0xe490 Donde estaba la bomba
+C 0xe494 La fila entera
+C 0xe495 Su columna
+C 0xe498 El final de su fila
+C 0xe49d La columna de esta casilla
+C 0xe49f A que lado cae
+C 0xe4a0 La misma columna cuenta como izquierda
+C 0xe4a4 Contra el final de la fila de la bomba
+C 0xe4a5 Por encima o por debajo
+C 0xe4a9 Arriba a la derecha
+C 0xe4ad Abajo a la derecha
+C 0xe4b6 Arriba a la izquierda
+C 0xe4ba Abajo a la izquierda
+C 0xe4bc De 10 a 13
+C 0xe4c0 En el tablero, sin mirar que habia
+C 0xe4c2 La casilla de al lado
+C 0xe4c5 A la fila siguiente
+C 0xe4ca La fila siguiente
+C 0xe4cc La esquina, una casilla arriba y otra a la izquierda
+C 0xe4d6 Menos en el penultimo paso, que ya no crece
+C 0xe4d9 En el penultimo
+C 0xe4dd La explosion: su esquina
+C 0xe4e0 La explosion: lo que le queda
+C 0xe4e4 Un paso menos
+C 0xe4e5 Queda apuntado
+C 0xe4e8 Ha matado a alguien?
+C 0xe4ec No ha matado a nadie
+C 0xe4ee La bomba estaba apoyada en un bicho o en el globo?
+C 0xe4f2 No lo estaba
+C 0xe4f3 200 puntos mas
+C 0xe4f7 No ha matado a nadie: donde estaba la bomba
+C 0xe4fa queda una seta, que es solida
+C 0xe4fc El sitio de la seta
+C 0xe501 Su dibujo
+C 0xe508 Si la hay
+C 0xe50d Los sonidos
+C 0xe510 El tictac
+C 0xe512 Lanzada con el disparo?
+C 0xe519 Los pasos que le quedan subiendo
+C 0xe51b Uno menos
+C 0xe51d Se acabo
+C 0xe521 Donde esta
+C 0xe524 Mas arriba de la fila 4 no sube
+C 0xe52e Desde ahora, como las demas
+C 0xe531 Donde esta
+C 0xe537 La fila de encima
+C 0xe539 Lo que hay en ella
+C 0xe53d Y otra: sube dos, y en 0xE5AD cae una
+C 0xe53f Donde esta ahora
+C 0xe542 Las dos casillas nuevas
+C 0xe543 Ha tocado algo?
+C 0xe545 Si: estalla ya
+C 0xe549 La bomba: donde esta
+C 0xe54c Otra explosion la hace estallar
+C 0xe552 Las cuatro casillas
+C 0xe55a La bola de fuego tambien
+C 0xe564 Sin tiempo
+C 0xe567 El tiempo es el dibujo: la esfera del reloj
+C 0xe56c La bomba: su dibujo
+C 0xe56f El reloj
+C 0xe572 Cada cuatro pasos
+C 0xe576 El tiempo
+C 0xe57b Le queda
+C 0xe57d Cuatro pasos de explosion
+C 0xe57f La explosion: lo que le queda
+C 0xe583 Ya no hay bomba
+C 0xe586 Aun no ha matado a nadie
+C 0xe589 Que la explosion se busque el sitio
+C 0xe590 En quien se apoya
+C 0xe594 En nadie
+C 0xe597 Donde esta
+C 0xe59b Dos filas mas abajo
+C 0xe5a4 Las dos de debajo
+C 0xe5a5 Hay suelo?
+C 0xe5a9 No: baja una fila
+C 0xe5af Cabe?
+C 0xe5b2 El sitio
+C 0xe5b8 Donde esta el otro
+C 0xe5ba El otro
+C 0xe5bc Justo encima
+C 0xe5c0 Dos filas
+C 0xe5c3 Cabe?
+C 0xe5cb Los sonidos
+C 0xe5ce El del rebote: ha chocado con algo mientras la llevan
+C 0xe5d1 Una columna a la derecha
+C 0xe5d3 Cabe?
+C 0xe5da Una a la izquierda
+C 0xe5dd Cabe?
+C 0xe5e4 Donde esta ahora
+C 0xe5e7 Donde esta
+C 0xe5eb Lo que hay
+C 0xe5ee La copia de las cuatro casillas
+C 0xe5f1 Las cuatro casillas
+C 0xe5f4 Alguna libre?
+C 0xe5fb Todas tapadas: sin tiempo
+C 0xe602 Se queda sin tiempo
+C 0xe606 Si acaba de estallar, no se pinta
+C 0xe60b En el tablero
+C 0xe612 Con el huevo entero
+C 0xe615 La fase 4
+C 0xe618 y todavia por las filas 3 a 7
+C 0xe61b Lo que falta para la bola de fuego
+C 0xe621 No: mas abajo ya no
+C 0xe622 Dramin mira hacia abajo
+C 0xe624 Dramin: su dibujo
+C 0xe628 Si esta
+C 0xe62d Donde esta
+C 0xe631 Le ha dado una explosion o el charco?
+C 0xe638 Que ha pasado
+C 0xe63b Muerto
+C 0xe63e Se borra
+C 0xe643 Su ficha, a la de trabajo
+C 0xe646 La ficha de trabajo: donde esta
+C 0xe64e Se apoya en alguien?
+C 0xe651 Y de vuelta
+C 0xe654 El hombre: donde esta
+C 0xe65d Lo que queda
+C 0xe664 No salta
+C 0xe665 Un paso menos
+C 0xe669 Hacia donde
+C 0xe66c Largo o corto?
+C 0xe672 El corto va al doble: cinco pasos en vez de diez
+C 0xe673 Al principio, recto hacia arriba
+C 0xe67a Luego, en la direccion del salto
+C 0xe680 Arriba del todo
+C 0xe685 Si el salto es recto, parado
+C 0xe68c A la derecha
+C 0xe693 A la izquierda
+C 0xe697 Y al final, hacia abajo
+C 0xe69e Abajo a la derecha
+C 0xe6a2 4 es abajo a la derecha
+C 0xe6a5 Abajo a la izquierda
+C 0xe6aa Donde esta
+C 0xe6ad Dos filas mas abajo
+C 0xe6b1 Las dos casillas de los pies
+C 0xe6b5 Que hay
+C 0xe6b7 Algo solido?
+C 0xe6bb Abajo
+C 0xe6bd E = 0: ya se ha movido
+C 0xe6c0 Que dibujo tiene
+C 0xe6c5 Andando a la izquierda
+C 0xe6c9 o a la derecha
+C 0xe6cc Junta los pies
+C 0xe6cf El hombre: su dibujo
+C 0xe6d2 Los sonidos
+C 0xe6d5 El del segundo pie
+C 0xe6d7 Quieto
+C 0xe6d9 E = 0: ya se ha movido
+C 0xe6dc Donde esta
+C 0xe6df Alli
+C 0xe6e2 El sitio, por si vale
+C 0xe6e8 Las cuatro casillas
+C 0xe6ee Ladrillo, cascote, seta o pared
+C 0xe6f0 De F0 en adelante
+C 0xe6f7 Vale: aunque haya un bicho, y entonces muere al final de su turno
+C 0xe6fa Donde esta ahora
+C 0xe6fe El dibujo de topar
+C 0xe700 Con los brazos en alto
+C 0xe703 Se acabo el salto
+C 0xe709 Donde esta
+C 0xe70c Las dos casillas de los pies
+C 0xe713 Las dos tienen que ser solidas
+C 0xe714 Solido en las dos
+C 0xe717 En una de las dos no
+C 0xe718 Sobre una flor? En columna impar, que es donde crecen
+C 0xe71f y por encima de la fila 20: la flor ocupa la 21 y la 22
+C 0xe727 Las dos, flor abierta
+C 0xe728 A1 es la flor abierta
+C 0xe72c La otra mitad
+C 0xe72f El globo
+C 0xe731 Si ya hay una bomba
+C 0xe735 o una explosion
+C 0xe738 Las dos a la vez
+C 0xe739 no puede
+C 0xe73a Donde esta
+C 0xe73d Dos filas mas arriba
+C 0xe743 Cabe?
+C 0xe746 Hay sitio?
+C 0xe748 El disparo
+C 0xe74e Sin disparo: la bomba, donde estaba el hombre
+C 0xe753 La bomba: donde esta
+C 0xe758 Alli
+C 0xe75a Ocho puntos de tiempo: de 33 a 36 pasos
+C 0xe761 y el hombre, encima de ella
+C 0xe764 Dos filas
+C 0xe768 Cabe: ya se miro
+C 0xe76a El hombre: donde esta
+C 0xe76d No esta lanzada. No gasta de las del marcador
+C 0xe76e La bomba: si va subiendo
+C 0xe772 Subido en alguien no se puede: con el disparo se lleva el globo
+C 0xe777 Los pies
+C 0xe77f Las dos casillas solidas
+C 0xe782 Solido en las dos
+C 0xe789 Las bombas que quedan
+C 0xe78d Ninguna
+C 0xe78f Una menos
+C 0xe790 Queda descontada
+C 0xe791 Donde esta
+C 0xe794 Sobre su cabeza
+C 0xe79a Alli sale
+C 0xe79d La bomba: su dibujo
+C 0xe7a0 Entera
+C 0xe7a2 Con el dibujo entero
+C 0xe7a5 El tiempo, al azar
+C 0xe7a9 De 3 a 6 puntos: de 13 a 28 pasos
+C 0xe7ae De 1 a 4, mas 2
+C 0xe7b0 La bomba: si va subiendo
+C 0xe7b3 Va subiendo
+C 0xe7b7 Diez pasos como mucho
+C 0xe7ba El hombre: su dibujo
+C 0xe7bd El hombre levanta los brazos
+C 0xe7c0 Si ya habia un globo
+C 0xe7c4 se convierte en seta
+C 0xe7c7 El globo: su dibujo
+C 0xe7ca Un globo
+C 0xe7cd hacia abajo
+C 0xe7cf Donde esta el hombre
+C 0xe7d2 A sus pies
+C 0xe7d6 Alli sale
+C 0xe7da Que dibujo tiene
+C 0xe7dd A la derecha?
+C 0xe7e2 Miraba a la izquierda: se vuelve
+C 0xe7e6 Una casilla
+C 0xe7e8 con el pie adelantado
+C 0xe7ec Miraba a la derecha: se vuelve
+C 0xe7f0 Una casilla
+C 0xe7f2 con el pie adelantado
+C 0xe7f6 Sin moverse
+C 0xe7f8 De frente
+C 0xe7fc Donde esta
+C 0xe7ff Alli
+C 0xe803 Cabe?
+C 0xe80a Donde esta ahora
+C 0xe80d Los sonidos
+C 0xe810 El del primer pie
+C 0xe813 La direccion
+C 0xe814 Donde esta
+C 0xe817 Una fila mas arriba
+C 0xe81a Una fila
+C 0xe81d Se guarda hacia donde
+C 0xe81e Cabe?
+C 0xe824 Que dibujo tiene
+C 0xe827 De frente salta a cualquier lado
+C 0xe82b Mirando a la izquierda
+C 0xe830 no salta a la derecha
+C 0xe836 ni al reves
+C 0xe83a Hacia donde
+C 0xe83d Lo que se pulsaba en el paso anterior
+C 0xe844 Parado: cinco pasos
+C 0xe848 Con la palanca ya empujada: diez, el doble de alto y de largo
+C 0xe84c El salto: largo o corto
+C 0xe84f Largo o corto
+C 0xe852 Los pasos
+C 0xe853 Los sonidos
+C 0xe856 El del salto
+C 0xe859 Donde esta
+C 0xe85c A la copia
+C 0xe85f La copia de las cuatro casillas
+C 0xe862 Arriba a la izquierda
+C 0xe863 De 20 en adelante no se puede pasar
+C 0xe868 Arriba a la derecha
+C 0xe869 Lo mismo
+C 0xe86d Las dos de arriba tapadas: abajo
+C 0xe871 Solo la izquierda: a la derecha
+C 0xe876 Arriba a la derecha
+C 0xe877 Lo mismo
+C 0xe87b Solo la derecha: a la izquierda
+C 0xe880 Abajo a la derecha
+C 0xe881 Lo mismo
+C 0xe886 Abajo a la izquierda
+C 0xe887 Lo mismo
+C 0xe88b Las dos de abajo: arriba
+C 0xe88f A la derecha
+C 0xe894 Abajo a la izquierda
+C 0xe895 Lo mismo
+C 0xe899 A la izquierda
+C 0xe89d No hay que moverlo
+C 0xe89f La direccion
+C 0xe8a3 El dibujo de topar
+C 0xe8a5 El hombre: su dibujo
+C 0xe8a9 Se acabo el salto
+C 0xe8ad Donde esta
+C 0xe8b0 Alli
+C 0xe8b4 Cabe?
+C 0xe8b7 El sitio
+C 0xe8ba Donde esta ahora
+C 0xe8c2 Las cuatro casillas de debajo: la de cada pie y una mas a cada lado
+C 0xe8c4 La de antes
+C 0xe8c6 El pie izquierdo
+C 0xe8c8 El pie derecho
+C 0xe8ca La de despues
+C 0xe8cc El pie izquierdo
+C 0xe8cd Solido?
+C 0xe8d1 en el aire no; el derecho
+C 0xe8d2 Solido?
+C 0xe8d5 y la de mas alla
+C 0xe8d6 Solido?
+C 0xe8d9 Solo se apoya el izquierdo: a la derecha
+C 0xe8db El derecho
+C 0xe8dc Solido?
+C 0xe8df Y la de antes del izquierdo
+C 0xe8e0 Solido?
+C 0xe8e3 Solo se apoya el derecho: a la izquierda
+C 0xe8e5 Si esta
+C 0xe8ea En quien se apoya
+C 0xe8ee En nadie
+C 0xe8f1 Donde esta ese
+C 0xe8f5 Encima de el
+C 0xe8fc Cabe?
+C 0xe903 Va con el
+C 0xe906 Por si algo se le ha metido encima
+C 0xe909 Donde esta
+C 0xe90c Una explosion o el charco?
+C 0xe912 Las cuatro casillas
+C 0xe918 Que clase de cosa es
+C 0xe91a Nada
+C 0xe91c Dramin
+C 0xe91e 5x
+C 0xe920 Un Bokepin
+C 0xe922 7x
+C 0xe924 Gyolon
+C 0xe926 8x
+C 0xe928 La bola de fuego
+C 0xe92a 9x
+C 0xe92c Otra vez la bola de fuego, que ya se ha mirado. Flatter (40) no se mira: si aplasta al hombre, muere en 0xE935 por estorbo
+C 0xe935 Que ha pasado
+C 0xe938 Muerto
+C 0xe93b Si esta saltando, por donde va
+C 0xe942 Si
+C 0xe944 Si cae o acaba un paso
+C 0xe952 Que dibujo tiene
+C 0xe956 El de topar
+C 0xe95a De frente
+C 0xe95c El disparo
+C 0xe962 Una bomba hacia arriba
+C 0xe967 La direccion
+C 0xe96a Abajo
+C 0xe973 A la derecha
+C 0xe977 o a la izquierda
+C 0xe980 Arriba
+C 0xe984 o en diagonal hacia arriba
+C 0xe988 8 es arriba a la izquierda
+C 0xe98f Donde esta
+C 0xe992 Se escurre de las esquinas
+C 0xe995 Donde esta ahora
+C 0xe998 Donde esta
+C 0xe99b Por si algo se le ha metido encima
+C 0xe99e El hombre: donde esta
+C 0xe9a2 Algo solido donde esta? Es un bicho, o esta aplastado
+C 0xe9a9 Su dibujo
+C 0xe9ad En el tablero
+C 0xe9b1 Por encima de la fila 2?
+C 0xe9b7 No
+C 0xe9b9 Que ha pasado
+C 0xe9bc Ha salido por el techo
+C 0xe9bf Que ha pasado
+C 0xe9c4 Solo si se sigue jugando
+C 0xe9c6 El reloj
+C 0xe9c8 Uno de cada 64 pasos
+C 0xe9cb El nivel
+C 0xe9ce Desde el 25, quieto
+C 0xe9d1 Hasta el 8, siempre
+C 0xe9d5 Del 9 al 24, solo si el byte bajo del reloj es 0
+C 0xe9d8 La fila 1
+C 0xe9db 24 columnas
+C 0xe9dd Un hueco?
+C 0xe9e1 Un 1, para que se borre de la pantalla
+C 0xe9e2 Vale 1
+C 0xe9e4 Las 24
+C 0xe9e6 El primero
+C 0xe9e9 Todos, uno a la izquierda
+C 0xe9ef 23
+C 0xe9f4 Y el primero pasa al final
+C 0xe9f8 El nivel
+C 0xe9fb Solo en el 2, el 6, el 10...
+C 0xe9fd El resto de dividir entre 4
+C 0xea00 El reloj
+C 0xea04 Uno de cada cuatro cuartos de vuelta del reloj:
+C 0xea07 con el bit 8 y el bit 7 puestos
+C 0xea0b Ya hay una
+C 0xea10 Lo que falta
+C 0xea15 Ya
+C 0xea17 Un paso menos
+C 0xea1a De que lado
+C 0xea21 Fila 11, columna 1
+C 0xea26 Fila 11, columna 23
+C 0xea2a Cabe?
+C 0xea2f No: otra vez sera
+C 0xea30 Alli sale
+C 0xea33 La bola de fuego: su dibujo
+C 0xea36 Con su dibujo
+C 0xea39 Tres pasos, tres descansos y hacia la derecha
+C 0xea40 La siguiente, a la cuenta de 16
+C 0xea42 Lo que falta para la bola de fuego
+C 0xea46 El primero
+C 0xea4a El segundo
+C 0xea4e Queda alguno
+C 0xea4f Lo que le falta al primero
+C 0xea52 Ya es poco
+C 0xea55 16 pasos
+C 0xea57 El primer Bokepin: lo que falta
+C 0xea5b El nivel
+C 0xea5e Desde el 17
+C 0xea61 El disparo y la direccion, de una vez
+C 0xea65 En quien se apoya el hombre
+C 0xea6a En nadie
+C 0xea6b Sin disparo
+C 0xea6e Sin direccion
+C 0xea71 El dibujo de su ficha
+C 0xea73 Lo que se ve de el
+C 0xea76 El globo?
+C 0xea7a Hacia donde va
+C 0xea7c Si lo hay
+C 0xea81 Donde esta
+C 0xea84 Le ha dado una explosion?
+C 0xea8a Las cuatro casillas
+C 0xea92 La siguiente
+C 0xea93 La bola de fuego tambien lo revienta
+C 0xea9c Fuera
+C 0xea9f La ficha de trabajo: donde esta
+C 0xeaa2 La estrella
+C 0xeaa6 El reloj
+C 0xeaa9 Uno de cada dos pasos
+C 0xeaac De donde estaba
+C 0xeaaf Se borra
+C 0xeab6 Hacia donde va
+C 0xeab9 Se guarda la de antes
+C 0xeaba Un paso
+C 0xeac0 Con que choca
+C 0xeac4 La ficha de trabajo: hacia donde va
+C 0xeac7 Ha chocado?
+C 0xeacd Donde esta ahora
+C 0xead0 Se vuelve a poner
+C 0xead3 La ficha de trabajo: el dibujo
+C 0xead6 En el tablero
+C 0xeada Su ficha, a la de trabajo
+C 0xeae3 Y de vuelta
+C 0xeaea La velocidad
+C 0xeaef 255 vueltas
+C 0xeaf2 Sin hacer nada
+C 0xeb00 Donde
+C 0xeb03 Que dibujo
+C 0xeb07 Una fila menos una
+C 0xeb0b Arriba a la izquierda
+C 0xeb0e Al lado
+C 0xeb11 Arriba a la derecha
+C 0xeb14 A la fila de abajo
+C 0xeb15 El dibujo siguiente
+C 0xeb17 Abajo a la izquierda
+C 0xeb1d Abajo a la derecha
+C 0xeb21 Donde
+C 0xeb24 Que dibujo
+C 0xeb29 La primera
+C 0xeb2c Al lado
+C 0xeb2f Y la de al lado
+C 0xeb33 Donde
+C 0xeb36 Que dibujo
+C 0xeb40 La casilla
+C 0xeb45 De F0 a 18: la tabla de nombres
+C 0xeb48 Su sitio
+C 0xeb4c La fila 0, columna 1
+C 0xeb4f El blanco
+C 0xeb51 23 filas
+C 0xeb53 Las columnas que no son tablero
+C 0xeb57 24 columnas
+C 0xeb5e Las 24
+C 0xeb60 A la fila siguiente
+C 0xeb62 Las 23
+C 0xeb65 El blanco
+C 0xeb68 El dibujo
+C 0xeb6b 22 filas, desde abajo
+C 0xeb6d La fila 22, columna 24
+C 0xeb71 Que hay
+C 0xeb72 Ya vacia
+C 0xeb74 De 3 en adelante hay algo
+C 0xeb78 Una menos
+C 0xeb7d Donde se pinta
+C 0xeb82 Su sitio en la VRAM
+C 0xeb85 La borra
+C 0xeb8a Hacia la izquierda
+C 0xeb8c Hasta la columna 0
+C 0xeb93 A la fila de arriba
+C 0xeb95 Las 22
+C 0xeb98 22 filas, desde abajo
+C 0xeb9a La fila 22, columna 24
+C 0xeb9e De 10 en adelante
+C 0xeba2 El ladrillo de dos golpes
+C 0xeba6 Su dibujo
+C 0xebab El de un golpe
+C 0xebb1 El cascote
+C 0xebb5 Los dos se ven igual
+C 0xebbd 10 a 1F
+C 0xebc2 De 10-15 a los dibujos 96-9B
+C 0xebc5 El dibujo
+C 0xebc9 Donde
+C 0xebce Su sitio en la VRAM
+C 0xebd1 La pinta
+C 0xebd6 Hacia la izquierda
+C 0xebd8 Hasta la columna 0
+C 0xebdf A la fila de arriba
+C 0xebe1 Las 22
+C 0xebe4 La casilla
+C 0xebe7 El dibujo
+C 0xebeb Su sitio en la VRAM
+C 0xebf2 Si la hay
+C 0xebfb Una
+C 0xec04 la otra
+C 0xec09 y la de la cara, al final de la partida
+C 0xec0c Donde esta
+C 0xec13 La fase
+C 0xec17 Solo si es huevo
+C 0xec20 Entero
+C 0xec29 Rajado
+C 0xec2e Roto
+C 0xec31 Donde esta
+C 0xec38 Si esta
+C 0xec41 Las alas arriba
+C 0xec4a en medio
+C 0xec53 abajo
+C 0xec58 y mirando hacia abajo
+C 0xec5b Donde esta
+C 0xec62 Si esta
+C 0xec6b El ojo a un lado
+C 0xec74 en el centro
+C 0xec7d al otro lado
+C 0xec86 cerrado
+C 0xec8b y la cara del final
+C 0xec8e Donde esta
+C 0xec95 El primero
+C 0xec98 El primer Bokepin: su dibujo
+C 0xec9d El segundo
+C 0xeca0 El segundo Bokepin: su dibujo
+C 0xeca3 Si esta
+C 0xeca9 Los ojos a un lado
+C 0xecb2 de frente
+C 0xecbb al otro lado
+C 0xecc4 cerrados
+C 0xecc9 y la cara del final
+C 0xecd0 El primero
+C 0xecd3 El primer Flatter: su dibujo
+C 0xecd8 El segundo
+C 0xecdb El segundo Flatter: su dibujo
+C 0xecde Si esta
+C 0xece4 Amarillo
+C 0xeced gris
+C 0xecf2 y blanco, dos de cada cuatro pasos
+C 0xecf9 Si la hay
+C 0xecfe Cuatro casillas por dibujo
+C 0xed01 Desde el 20, la que esta a punto
+C 0xed04 El tiempo
+C 0xed08 Con 8 o mas, entera
+C 0xed0f Tantos dibujos mas alla
+C 0xed10 Cuatro por cada punto
+C 0xed13 Donde esta
+C 0xed1a Si esta
+C 0xed23 De frente
+C 0xed2c Con los brazos en alto o topando
+C 0xed35 A la izquierda
+C 0xed3e A la izquierda, con el pie adelantado
+C 0xed47 A la derecha
+C 0xed4c A la derecha, con el pie adelantado
+C 0xed4f Donde esta
+C 0xed56 Si lo hay
+C 0xed5b Donde esta
+C 0xed5e Su dibujo
+C 0xed65 Los sonidos
+C 0xed68 El del salto
+C 0xed6a Donde estaba
+C 0xed6d La seta
+C 0xed73 El globo: donde esta
+C 0xed76 Solida
+C 0xed7c La bola de fuego
+C 0xed81 No esta
+C 0xed83 Ensena la cara
+C 0xed85 Dramin
+C 0xed8c Mira hacia abajo
+C 0xed8e Gyolon
+C 0xed95 Se rie
+C 0xed97 El primer Bokepin
+C 0xed9e Se rie
+C 0xeda0 El segundo
+C 0xeda7 Se rie
+C 0xeda9 Los pinta a todos
+C 0xedad De una fila a la siguiente
+C 0xedb0 Fila 17, columna 26
+C 0xedb3 Dos filas
+C 0xedb6 Seis columnas
+C 0xedba En blanco
+C 0xedc1 Las seis
+C 0xedc5 Las dos
+C 0xedc8 Los hombres
+C 0xedcc Ninguno
+C 0xedcd Hasta cuatro
+C 0xedd3 El que juega no se pinta
+C 0xedd5 Una cuenta que luego no usa
+C 0xedda El dibujo del hombre
+C 0xeddd De frente
+C 0xeddf Fila 17, columna 26
+C 0xede2 Cuantos
+C 0xede4 Ninguno
+C 0xede5 Lo pinta la rutina del hombre, cambiandole el sitio
+C 0xedee El siguiente, dos columnas a la derecha
+C 0xedf0 Los que queden
+C 0xedf4 El record
+C 0xedf7 Los puntos
+C 0xedfe No lo son: ni siquiera lo escribe
+C 0xee00 El nuevo
+C 0xee05 Fila 9, columna 26
+C 0xee0a Fila 12, columna 26
+C 0xee0d Las cifras de los puntos
+C 0xee10 Seis; el 0 es el dibujo 61
+C 0xee15 Fila 15, columna 27
+C 0xee18 Sus dos cifras
+C 0xee1d Fila 15, columna 30
+C 0xee20 Sus dos cifras
+C 0xee23 Dos; el 0 es el dibujo 61
+C 0xee27 La cifra, a dibujo
+C 0xee2b La casilla siguiente
+C 0xee2d Todas
+C 0xee30 Dramin
+C 0xee34 No esta
+C 0xee36 Donde esta
+C 0xee39 Las alas arriba
+C 0xee3f La fila 21, columna 1
+C 0xee42 Un sitio de paso
+C 0xee45 22 filas
+C 0xee48 24 columnas
+C 0xee4d La lee
+C 0xee51 Una fila mas abajo
+C 0xee57 24 columnas
+C 0xee5c La escribe
+C 0xee63 Y a la de encima
+C 0xee6b Las 22
+C 0xee6e Fila 15, columna 7
+C 0xee71 Desde el dibujo DC
+C 0xee74 Doce casillas seguidas
+C 0xee7a La casilla siguiente
+C 0xee7c Las doce
+C 0xee80 La primera hoja
+C 0xee85 La segunda
+C 0xee8a La tercera
+C 0xee8d De donde
+C 0xee90 La fila 2, columna 0
+C 0xee93 A donde se copia
+C 0xee96 20 filas
+C 0xee99 De donde
+C 0xee9c Un sitio de paso
+C 0xee9f 25 casillas; la primera es el borde morado
+C 0xeea2 La lee
+C 0xeea8 A donde
+C 0xeeaf La escribe
+C 0xeeb2 Una fila
+C 0xeeb5 La siguiente, de donde
+C 0xeeb9 De donde se copia
+C 0xeebc y a donde
+C 0xeec0 A donde se copia
+C 0xeec4 Las 20
+C 0xeec7 De donde
+C 0xeeca Un sitio de paso
+C 0xeecd 24 casillas
+C 0xeed6 Fila 19, columna 0
+C 0xeee0 Un bicho revienta
+C 0xeee5 La explosion
+C 0xeeea El charco
+C 0xeeef El tictac de la bomba
+C 0xeef4 El primer pie
+C 0xeef9 El segundo pie
+C 0xeefe El salto
+C 0xef03 Un numero al azar
+C 0xef06 El registro 3: la nota del canal B
+C 0xef0c El rebote
+C 0xef0f Un sitio de paso
+C 0xef12 16 bytes
+C 0xef15 Los lee de la VRAM
+C 0xef1b Del registro 13 al 1
+C 0xef1f Al PSG
+C 0xef23 Los trece
+C 0xef26 Lo que se ha pedido en este paso
+C 0xef68 Que ha pasado
+C 0xef6d Ya habia algo
+C 0xef6e La fila 7 del teclado
+C 0xef76 RETURN y ESC
+C 0xef78 Al bit 5 y al bit 0
+C 0xef7a Pausa o rendirse
+C 0xef7c La direccion del paso anterior
+C 0xef80 Se guarda: decide si el salto es largo
+C 0xef85 Calla el PSG
+C 0xef8b El mando
+C 0xef8e En la demostracion lo lleva el guion
+C 0xef91 El teclado y los dos mandos
+C 0xef94 0, 1 y 2
+C 0xef97 Su direccion
+C 0xef9b Quieto?
+C 0xef9e El primero que diga algo
+C 0xefa0 La direccion
+C 0xefa3 Otra vez los tres
+C 0xefa9 Su disparo
+C 0xefad El primero que lo tenga
+C 0xefb2 El disparo
+C 0xefb8 Los dos mandos y el teclado
+C 0xefbb 2, 1 y 0
+C 0xefbe Su disparo
+C 0xefc3 Apretado?
+C 0xefcc Deja de ser la demostracion
+C 0xefd8 El reloj
+C 0xefdb En los pasos impares no lee
+C 0xefdf Por donde va
+C 0xefe4 Por donde va el guion
+C 0xefe7 Se guarda el disparo
+C 0xefe8 La direccion
+C 0xefea Con 9 o mas se acaba la parte
+C 0xefee El disparo
+C 0xeff0 Con algo a la izquierda, disparo
+C 0xeff3 La direccion
+C 0xeff6 De 0 a 8
+C 0xeff9 Queda guion

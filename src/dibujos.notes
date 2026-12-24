@@ -1,0 +1,66 @@
+B 0xd800 ===== EL SEGUNDO X: LOS DIBUJOS =====
+B 0xd800 Se carga, sube los dibujos y sus colores a la VRAM y monta lo que no cambia de la pantalla. El codigo del juego entra encima.
+B 0xd800 Cada tercio de la pantalla tiene sus 256 dibujos. Los tres empiezan iguales; luego se cambian los ultimos del segundo y del tercero.
+D 0xd800 0xe000 dibujos 256 dibujos de 8 x 8. Las figuras son de cuatro seguidos: dos arriba y dos abajo
+F 0xd800 8
+D 0xe000 0xe1a0 dibujos_abajo Del CC en adelante en los tercios segundo y tercero: la bola de fuego (CC-D7), la flor marchita (D8) y los letreros
+F 0xe000 8
+D 0xe1a0 0xe2e0 dibujos_tercio_3 Del D8 en adelante, solo en el tercero: las plantas (D8-E5) y el emblema de Ponyca (EB-FF)
+F 0xe1a0 8
+D 0xe2e0 0xe300 sobra_1 FF
+D 0xe300 0xeb00 colores Los colores de los 256
+F 0xe300 8
+D 0xeb00 0xeca0 colores_abajo Los de dibujos_abajo
+F 0xeb00 8
+D 0xeca0 0xede0 colores_tercio_3 Los de dibujos_tercio_3
+F 0xeca0 8
+D 0xede0 0xee00 sobra_2 FF
+L 0xee00 sube_dibujos
+C 0xee00 El cuadro morado
+C 0xee02 Toda la pantalla
+C 0xee05 768 casillas
+C 0xee0b 256 dibujos
+C 0xee0e Los dibujos
+C 0xee11 El primer tercio
+C 0xee1b El segundo
+C 0xee25 El tercero
+C 0xee2f Los colores
+C 0xee32 El primer tercio
+C 0xee3c El segundo
+C 0xee46 El tercero
+C 0xee4c 52 dibujos
+C 0xee4f Del CC en adelante, en el segundo tercio
+C 0xee52 Los de abajo
+C 0xee5c Y en el tercero
+C 0xee64 Sus colores
+C 0xee67 En el segundo
+C 0xee71 Y en el tercero
+C 0xee77 40 dibujos
+C 0xee7a Las plantas y el emblema
+C 0xee7d Del D8 en adelante, en el tercero
+C 0xee85 Sus colores
+C 0xee8e El rotulo del juego, en la fila 1, columna 25
+C 0xee91 Desde el dibujo DD
+C 0xee93 Cinco filas
+L 0xee95 rotulo_fila
+C 0xee96 de siete
+L 0xee99 rotulo_casilla
+C 0xeea2 A la fila siguiente
+C 0xeea9 El letrero del record: fila 8, columna 26
+C 0xeeac Desde el E8
+C 0xeeae Cuatro casillas
+L 0xeeb0 letrero_record
+C 0xeeb8 El de los puntos: fila 11, columna 26
+C 0xeebb Cinco casillas
+L 0xeebd letrero_puntos
+C 0xeec5 El de las bombas y el nivel: fila 14, columna 26
+C 0xeec8 Cinco casillas
+L 0xeeca letrero_bombas
+C 0xeed2 El emblema: fila 20, columna 25
+C 0xeed5 Desde el EB del tercer tercio
+C 0xeed7 Tres filas
+L 0xeed9 emblema_fila
+C 0xeeda de siete
+L 0xeedd emblema_casilla
+C 0xeee6 A la fila siguiente
+D 0xeeee 0xf000 sobra_3 Ceros, un C3 y FF

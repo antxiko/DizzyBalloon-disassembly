@@ -1,0 +1,24 @@
+B 0xe5b0 ===== EL PRIMER X: LAS HOJAS DEL MENU Y LOS SONIDOS =====
+B 0xe5b0 Se carga, lo sube todo a la VRAM (0x3800-0x3FFF, donde irian los dibujos de los sprites) y ya no hace falta.
+B 0xe5b0 Las hojas son numeros de dibujo, 32 por fila y 20 filas: 60 el blanco, 61-6A las cifras, 6B-84 las letras. Se ensenian las 25 primeras.
+D 0xe5b0 0xe600 sobra_1 No lo mira nadie: lo que hubiera en la memoria al grabar el fichero
+D 0xe600 0xe880 hoja_menu MENU. En la VRAM, 0x3800
+F 0xe600 32
+D 0xe880 0xeb00 hoja_teclas KEY. En la VRAM, 0x3A80
+F 0xe880 32
+D 0xeb00 0xed80 hoja_puntos SCORE. En la VRAM, 0x3D00
+F 0xeb00 32
+D 0xed80 0xed90 sonido_reventar Los trece primeros bytes van a los registros 13 a 1 del PSG. En la VRAM, 0x3F80
+D 0xed90 0xeda0 sonido_explosion En la VRAM, 0x3F90
+D 0xeda0 0xedb0 sonido_charco En la VRAM, 0x3FA0
+D 0xedb0 0xedc0 sonido_bomba En la VRAM, 0x3FB0
+D 0xedc0 0xedd0 sonido_pie_1 En la VRAM, 0x3FC0
+D 0xedd0 0xede0 sonido_pie_2 En la VRAM, 0x3FD0
+D 0xede0 0xedf0 sonido_salto En la VRAM, 0x3FE0
+D 0xedf0 0xee00 sonido_rebote El undecimo, el registro 3, lo cambia el juego cada vez. En la VRAM, 0x3FF0
+L 0xee00 sube_hojas
+C 0xee00 Las tres hojas y los ocho sonidos
+C 0xee03 La tabla de dibujos de los sprites
+C 0xee06 2048 bytes
+C 0xee0c De vuelta al BASIC
+D 0xee0d 0xf000 sobra_2 No se ejecuta nunca: tres ceros y, desde 0xEE10, el final del codigo del juego (el tercer X), byte a byte

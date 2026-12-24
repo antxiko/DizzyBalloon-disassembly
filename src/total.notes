@@ -1,0 +1,13 @@
+B 0xd000 ===== TOTAL: LOS SPRITES DE LA PRESENTACION =====
+B 0xd000 Una bola de 32 x 32 (cuatro sprites de 16 x 16) en dos dibujos que se turnan.
+D 0xd000 0xd080 bola_1 El primer dibujo: arriba a la izquierda, abajo a la izquierda, arriba a la derecha y abajo a la derecha
+F 0xd000 16
+D 0xd080 0xd100 bola_2 El segundo
+F 0xd080 16
+L 0xd100 sube_sprites
+C 0xd100 Guarda los registros para el BASIC
+C 0xd104 Los ocho sprites
+C 0xd107 La tabla de dibujos de los sprites
+C 0xd10a 256 bytes
+C 0xd110 Y los devuelve
+D 0xd115 0xd301 sobra No lo mira nadie: lo que hubiera en la memoria al grabar el fichero
